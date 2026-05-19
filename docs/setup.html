@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>インストール・初期設定 - TubeList Shortcode マニュアル</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">TubeList Shortcode</h2>
+            <span class="version">v1.0.0</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="shortcode.html">ショートコード</a></li>
+            <li><a href="display-modes.html">表示モード</a></li>
+            <li><a href="customization.html">カスタマイズ</a></li>
+            <li><a href="seo-features.html">SEO 機能</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <h1>インストール・初期設定</h1>
+        <p class="lead">プラグインの導入から YouTube Data API キーの取得、最初のショートコード設置までを順を追って解説します。</p>
+
+        <section>
+            <h2>インストール</h2>
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-body">
+                    <h3>プラグインをアップロード</h3>
+                    <p>プラグインフォルダ <code>wp-plugin-kashiwazaki-seo-tubelist-shortcode</code> を <code>/wp-content/plugins/</code> に配置するか、管理画面「プラグイン」→「新規追加」→「プラグインのアップロード」から ZIP を選択します。</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-body">
+                    <h3>プラグインを有効化</h3>
+                    <p>「プラグイン」一覧から「Kashiwazaki SEO TubeList Shortcode」を「有効化」します。有効化すると <code>kashiwazaki_seo_tubelist_shortcode_settings</code> オプションが初期値で作成されます。</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-body">
+                    <h3>左メニューを確認</h3>
+                    <p>WordPress 管理画面の左サイドバーに「Kashiwazaki SEO TubeList Shortcode」メニューが追加されます (メニュー位置 81)。</p>
+                    <figure class="screenshot">
+                        <img src="images/screenshots/00-menu-location.png" alt="管理画面左サイドバーの TubeList Shortcode メニュー位置" class="lightbox-trigger">
+                        <figcaption>図: 左メニューに追加される「Kashiwazaki SEO TubeList Shortcode」項目</figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>YouTube Data API キーの取得</h2>
+            <p>本プラグインは YouTube Data API v3 を使って動画情報を取得します。利用前に Google Cloud Console で無料の API キーを発行してください。</p>
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-body">
+                    <h3>Google Cloud Console にアクセス</h3>
+                    <p><a href="https://console.cloud.google.com/" target="_blank" rel="noopener">https://console.cloud.google.com/</a> にログインし、プロジェクトを作成 (既存のプロジェクトを使っても OK)。</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-body">
+                    <h3>YouTube Data API v3 を有効化</h3>
+                    <p>「API とサービス」→「ライブラリ」から「YouTube Data API v3」を検索し、「有効にする」をクリックします。</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-body">
+                    <h3>API キーを発行</h3>
+                    <p>「API とサービス」→「認証情報」→「認証情報を作成」→「API キー」を選択。発行された <code>AIzaSy...</code> で始まる文字列をコピーします。</p>
+                </div>
+            </div>
+            <div class="callout callout-tip">
+                <p><strong>セキュリティのヒント:</strong> API キーには「アプリケーションの制限」(HTTP リファラー or IP) と「API の制限」(YouTube Data API v3 のみ) を設定しておくと安心です。</p>
+            </div>
+            <div class="callout callout-note">
+                <p>YouTube Data API v3 の無料枠は 1 日あたり 10,000 ユニット (デフォルト)。本プラグインはレスポンスを transient でキャッシュするため、通常のサイト運用では枠を消費しません。</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>管理画面で API キーを保存</h2>
+            <p>左メニューの「Kashiwazaki SEO TubeList Shortcode」を開き、「設定」タブで API キーを入力します。</p>
+            <figure class="screenshot">
+                <img src="images/screenshots/03-api-key-area.png" alt="API キー入力欄と「表示」「API キーをテスト」ボタン" class="lightbox-trigger">
+                <figcaption>図: API キー入力欄 (type=password) と「表示」「API キーをテスト」ボタン</figcaption>
+            </figure>
+            <ul>
+                <li><strong>表示</strong>: 入力中のキー文字列を一時的に表示・非表示切り替え (肩越し閲覧対策)</li>
+                <li><strong>API キーをテスト</strong>: 入力したキーで疎通テストを行い、成功/失敗をその場で表示</li>
+                <li>キーを保存すると既存の transient キャッシュは自動的に全消去されます (古いキーで取得した結果が残らないように)</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>デフォルト表示設定</h2>
+            <p>同じ設定タブの下部で、ショートコードに <code>mode</code> / <code>per_page</code> が指定されなかった場合の既定値を選べます。</p>
+            <figure class="screenshot">
+                <img src="images/screenshots/05-default-display-settings.png" alt="デフォルト表示モードとデフォルトページサイズの設定欄" class="lightbox-trigger">
+                <figcaption>図: デフォルト表示設定 (モード / ページサイズ)</figcaption>
+            </figure>
+            <ul>
+                <li><strong>デフォルト表示モード</strong>: グリッド / ページネーション / もっと見る / カルーセル の 4 つから選択</li>
+                <li><strong>デフォルトページサイズ</strong>: 1〜200。ページネーション・もっと見る・カルーセルで 1 画面に表示する件数</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>最初のショートコードを設置</h2>
+            <p>固定ページや投稿の編集画面で、カスタム HTML ブロックなどに以下を貼り付けます。</p>
+            <pre><code>[ks_tubelist channel="UCxxxxxxxxxxxxxxxxxxxx" count="12" cols="3" mode="loadmore" per_page="6"]</code></pre>
+            <p>表示順を変えたり、説明文を出したい場合は属性を追加します。</p>
+            <pre><code>[ks_tubelist channel="UCxxxx" count="30" cols="3" order="popular"
+             show="title,date,duration,views,description" excerpt_length="160"
+             mode="loadmore" per_page="6"]</code></pre>
+            <p>全属性の詳細は <a href="shortcode.html">ショートコード</a> ページを参照してください。</p>
+        </section>
+
+        <section>
+            <h2>プラグイン一覧からのショートカット</h2>
+            <p>「プラグイン」一覧画面の本プラグインの行には「設定」リンクが追加されます。クリックすると管理画面の設定タブへ直接遷移します。</p>
+            <figure class="screenshot">
+                <img src="images/screenshots/06-plugin-list-row.png" alt="プラグイン一覧の TubeList Shortcode 行に追加された設定リンク" class="lightbox-trigger">
+                <figcaption>図: プラグイン一覧 (赤枠) と「設定」リンク</figcaption>
+            </figure>
+        </section>
+
+        <nav class="page-nav">
+            <a href="index.html" class="prev">&laquo; 概要</a>
+            <a href="shortcode.html" class="next">ショートコード &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
+            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.0</p>
+        </footer>
+    </main>
+
+    <div class="lightbox"></div>
+    <script src="js/manual.js"></script>
+</body>
+</html>

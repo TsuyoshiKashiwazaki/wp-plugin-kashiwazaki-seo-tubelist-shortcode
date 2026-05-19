@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>表示モード - TubeList Shortcode マニュアル</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">TubeList Shortcode</h2>
+            <span class="version">v1.0.0</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="shortcode.html">ショートコード</a></li>
+            <li><a href="display-modes.html">表示モード</a></li>
+            <li><a href="customization.html">カスタマイズ</a></li>
+            <li><a href="seo-features.html">SEO 機能</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <h1>4 つの表示モード</h1>
+        <p class="lead">ショートコード属性 <code>mode</code> ひとつで「グリッド」「ページネーション」「もっと見る」「カルーセル」の 4 モードを切り替えられます。同じ動画データのままレイアウトと UX だけが変わるため、ページの目的に合わせて使い分けてください。</p>
+
+        <figure class="infographic">
+            <img src="images/infographics/display-modes.png" alt="4 つの表示モードの比較図" class="lightbox-trigger">
+            <figcaption>図: 4 モードの違い (グリッド / ページネーション / もっと見る / カルーセル)</figcaption>
+        </figure>
+
+        <section>
+            <h2>モードの選び方</h2>
+            <table>
+                <thead>
+                    <tr><th>モード</th><th>こんなときに</th><th>初期表示</th><th>追加表示</th><th>JS 必要</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>grid</code></td>
+                        <td>件数が少なく一覧性重視</td>
+                        <td>全件</td>
+                        <td>―</td>
+                        <td>不要</td>
+                    </tr>
+                    <tr>
+                        <td><code>paginate</code></td>
+                        <td>件数が多く章立てしたい</td>
+                        <td>per_page 件</td>
+                        <td>数字ボタンでページ切替</td>
+                        <td>必要</td>
+                    </tr>
+                    <tr>
+                        <td><code>loadmore</code></td>
+                        <td>スクロールで読み進める UX</td>
+                        <td>per_page 件</td>
+                        <td>ボタンで追加読み込み</td>
+                        <td>必要</td>
+                    </tr>
+                    <tr>
+                        <td><code>carousel</code></td>
+                        <td>横方向にスワイプさせたい</td>
+                        <td>全件 (横スクロール)</td>
+                        <td>矢印 / キーボード操作</td>
+                        <td>必要</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>grid モード — 全件グリッド表示</h2>
+            <p>もっともシンプルなモード。<code>count</code> 件をそのまま CSS Grid で並べます。<code>cols</code> で列数を制御し、レスポンシブ環境では 900px / 640px / 420px のブレークポイントで自動的に列数が縮小されます。</p>
+            <pre><code>[ks_tubelist channel="UCxxxx" count="6" cols="3" mode="grid"]</code></pre>
+            <ul>
+                <li>JavaScript を読み込まないため最軽量</li>
+                <li>件数が多い場合でも一画面で見渡せる</li>
+                <li>初期 <code>per_page</code> 件はサムネが <code>loading="eager"</code> + <code>fetchpriority="high"</code> で読み込まれます (LCP 改善)</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>paginate モード — ページネーション</h2>
+            <p>「前へ / 1 2 3 ... / 次へ」スタイルのページネーション UI。<code>per_page</code> ごとに区切って数字ボタンで切り替えます。</p>
+            <pre><code>[ks_tubelist channel="UCxxxx" count="60" cols="3" mode="paginate" per_page="12"]</code></pre>
+            <ul>
+                <li>ページ数が 8 以上ある場合は <code>1 ... 4 5 6 ... 10</code> のように省略記号で短縮表示</li>
+                <li>ページ切替時はリスト先頭にスクロール (CSS 変数 <code>--kstls-scroll-offset</code> で固定ヘッダー高さを補正)</li>
+                <li>各ボタンに <code>aria-label="ページ N"</code> が付与され、現在ページに <code>aria-current="page"</code></li>
+                <li><code>prefers-reduced-motion</code> 環境では smooth scroll が auto に切り替わります</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>loadmore モード — もっと見るボタン</h2>
+            <p>初期に <code>per_page</code> 件を表示し、「もっと見る (残り N 件)」ボタンを押すたびに <code>per_page</code> 件ずつ追加表示するモード。スクロールで自然に読み進める UX に向きます。</p>
+            <pre><code>[ks_tubelist channel="UCxxxx" count="60" cols="3" mode="loadmore" per_page="6"]</code></pre>
+            <figure class="screenshot">
+                <img src="images/screenshots/12-section-seo.png" alt="loadmore モードで 3×2 表示された動画一覧" class="lightbox-trigger">
+                <figcaption>図: 3 列 × 2 行 の loadmore 表示 (cols=3, per_page=6)</figcaption>
+            </figure>
+            <figure class="screenshot">
+                <img src="images/screenshots/13-loadmore-button.png" alt="残数を表示するもっと見るボタン" class="lightbox-trigger">
+                <figcaption>図: ボタン中央の <code>(N)</code> が残数。クリックで自動更新</figcaption>
+            </figure>
+            <ul>
+                <li>ボタンのテキストが残数で動的に更新されます (例: <code>もっと見る (52)</code> → <code>(46)</code>)</li>
+                <li>残数が 0 になると <code>.kstls-loadmore</code> ラッパー自体を DOM から削除 (空マージンの残骸を回避)</li>
+                <li>ラッパーには <code>aria-live="polite"</code> が付与され、スクリーンリーダーに変化が通知されます</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>carousel モード — 横スクロール</h2>
+            <p>全件を 1 行に並べて横スクロールさせるモード。スワイプ / 矢印ボタン / キーボード操作に対応します。サムネを横に流したいランディングページ向け。</p>
+            <pre><code>[ks_tubelist channel="UCxxxx" count="30" cols="4" mode="carousel" per_page="4"]</code></pre>
+            <ul>
+                <li>CSS の <code>scroll-snap-type: x mandatory</code> でカード単位にスナップ</li>
+                <li>左下のスクロール量は viewport 幅 × 0.9 (約 1 画面分)</li>
+                <li>スクロール端到達時に「前へ」「次へ」ボタンが自動的に <code>disabled</code></li>
+                <li>キーボード: ← → / Home / End に対応 (viewport は <code>tabindex="0"</code>)</li>
+                <li><code>aria-controls</code> で操作対象 region を関連付け</li>
+            </ul>
+            <div class="callout callout-tip">
+                <p>カルーセルでは <code>per_page</code> は「スナップ単位の目安」として使われます。実際の幅は <code>cols</code> と CSS 変数 <code>--kstls-gap</code> から自動計算されます。</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>レスポンシブ挙動</h2>
+            <p>全モード共通で、ビューポート幅に応じて列数 / 1 アイテム幅が以下のように調整されます。</p>
+            <table>
+                <thead>
+                    <tr><th>ビューポート幅</th><th>grid / paginate / loadmore</th><th>carousel</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>901px 以上</td><td>cols 値 (1〜8)</td><td>cols 値で幅計算</td></tr>
+                    <tr><td>641〜900px</td><td>min(cols, 3) 列</td><td>2-up</td></tr>
+                    <tr><td>421〜640px</td><td>min(cols, 2) 列</td><td>2-up</td></tr>
+                    <tr><td>420px 以下</td><td>1 列固定</td><td>1 カード 85% 幅</td></tr>
+                </tbody>
+            </table>
+            <figure class="screenshot">
+                <img src="images/screenshots/16-mobile-view.png" alt="モバイル幅 (414px) での 1 列表示" class="lightbox-trigger">
+                <figcaption>図: 414px ビューポート — 自動的に 1 列に切り替わる</figcaption>
+            </figure>
+        </section>
+
+        <section>
+            <h2>説明文 (description) と詳細トグル</h2>
+            <p><code>show</code> に <code>description</code> を含めると、各カードの下に概要文が表示されます。<code>excerpt_length</code> を超える長さの場合、<code>&lt;details&gt;</code> 要素による開閉トグルが自動的に追加されます。</p>
+            <figure class="screenshot">
+                <img src="images/screenshots/14-details-closed.png" alt="概要文と「詳細を表示」ボタン" class="lightbox-trigger">
+                <figcaption>図: 抜粋表示 + 「詳細を表示」トグル</figcaption>
+            </figure>
+            <figure class="screenshot">
+                <img src="images/screenshots/15-details-open.png" alt="詳細を開いて全文が表示された状態" class="lightbox-trigger">
+                <figcaption>図: トグルを開くと全文が展開 (抜粋部分は CSS で自動非表示)</figcaption>
+            </figure>
+            <ul>
+                <li><code>:has()</code> 対応ブラウザでは CSS のみで抜粋/全文を切替</li>
+                <li>非対応ブラウザでは JavaScript フォールバックが自動で同等動作を提供</li>
+            </ul>
+        </section>
+
+        <nav class="page-nav">
+            <a href="shortcode.html" class="prev">&laquo; ショートコード</a>
+            <a href="customization.html" class="next">カスタマイズ &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
+            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.0</p>
+        </footer>
+    </main>
+
+    <div class="lightbox"></div>
+    <script src="js/manual.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+=== Kashiwazaki SEO TubeList Shortcode ===
+Contributors: tsuyoshikashiwazaki
+Tags: youtube, shortcode, video, playlist, channel
+Requires at least: 5.0
+Tested up to: 6.7
+Stable tag: 1.0.0
+Requires PHP: 7.2
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+YouTube のチャンネルIDまたはプレイリストIDを指定し、固定ページや投稿内にレスポンシブな動画一覧グリッドをショートコードで表示します。
+
+== Description ==
+
+Kashiwazaki SEO TubeList Shortcode は、YouTube Data API v3 を利用して、固定ページや投稿内にチャンネル動画 / プレイリストの一覧をショートコードで埋め込めるプラグインです。
+
+= 主な機能 =
+
+* ショートコード `[ks_tubelist]` による動画一覧の表示
+* チャンネルID または プレイリストID 指定に対応
+* 表示モード: グリッド / ページネーション / もっと見る / カルーセル
+* 表示件数 / 列数 / 並び順 / 表示項目をショートコード属性で制御
+* 並び順は新しい順 / 古い順 / 人気順（視聴回数）から選択
+* 表示項目はタイトル / 公開日 / 再生時間 / 視聴回数 / 概要（説明文）から選択
+* 管理画面でデフォルト表示モード／ページサイズを保存可能
+* レスポンシブ対応のグリッドレイアウト
+* CSS カスタムプロパティで配色・余白を簡単に上書き可能
+* transient による API レスポンスキャッシュ
+* 管理画面からキャッシュをワンクリックでクリア
+* プラグイン一覧から設定画面へのリンク
+
+= ショートコード例 =
+
+`[ks_tubelist playlist="PLxxxx" count="12" cols="3" order="newest" show="title,date"]`
+
+`[ks_tubelist channel="UCxxxx" count="8" cols="4" order="popular" show="title,date,duration"]`
+
+== Installation ==
+
+1. プラグインフォルダを `/wp-content/plugins/` にアップロード
+2. 管理画面の「プラグイン」から有効化
+3. メニュー「Kashiwazaki SEO TubeList Shortcode」から YouTube Data API キーを設定
+
+== Frequently Asked Questions ==
+
+= YouTube Data API キーはどこで取得しますか？ =
+
+Google Cloud Console でプロジェクトを作成し、「YouTube Data API v3」を有効化したうえで認証情報から API キーを発行してください。
+
+= 表示が反映されません =
+
+設定変更後はキャッシュをクリアしてください。設定ページの「キャッシュをすべてクリア」ボタンから一括削除できます。
+
+== Changelog ==
+
+= 1.0.0 =
+* 初回リリース

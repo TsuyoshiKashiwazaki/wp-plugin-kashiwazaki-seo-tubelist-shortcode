@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>トラブルシューティング - TubeList Shortcode マニュアル</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">TubeList Shortcode</h2>
+            <span class="version">v1.0.0</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="shortcode.html">ショートコード</a></li>
+            <li><a href="display-modes.html">表示モード</a></li>
+            <li><a href="customization.html">カスタマイズ</a></li>
+            <li><a href="seo-features.html">SEO 機能</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <h1>トラブルシューティング</h1>
+        <p class="lead">よくあるトラブルと解決策、動作要件、技術仕様をまとめています。表示されない・古い動画が出る・API エラーが出る等の場合はまずこのページを確認してください。</p>
+
+        <section>
+            <h2>よくある問題と解決策</h2>
+
+            <h3>1. 何も表示されない / 「YouTube Data API キーが設定されていません」</h3>
+            <p><strong>原因:</strong> API キーが未保存、または空文字。訪問者には何も表示されず、編集権限を持つユーザー (edit_posts 以上) にのみエラーメッセージが見えます。</p>
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-body">
+                    <p>管理画面「Kashiwazaki SEO TubeList Shortcode」→「設定」タブを開き、API キー欄に <code>AIzaSy...</code> で始まるキーを入力して「変更を保存」</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-body">
+                    <p>「API キーをテスト」ボタンで疎通確認 (成功すると「API 接続に成功しました」と表示)</p>
+                </div>
+            </div>
+
+            <h3>2. 「チャンネルが見つかりませんでした」</h3>
+            <p><strong>原因:</strong> <code>channel</code> 属性に指定したチャンネル ID が存在しない、または形式不正。</p>
+            <div class="callout callout-tip">
+                <p>正しいチャンネル ID は <code>UC</code> で始まる 24 文字前後の文字列です。YouTube のチャンネルページで URL が <code>/channel/UCxxxxxxxxxxxxxxxxxxxx</code> 形式の場合は最後の部分を使ってください。<code>@ハンドル</code>形式の URL の場合は <code>handle="@..."</code> 属性で指定するのが確実です。</p>
+            </div>
+
+            <h3>3. 「プレイリスト ID の形式が不正です」</h3>
+            <p><strong>原因:</strong> <code>playlist</code> 属性に指定した ID が、許可されたプレフィックス (<code>PL</code> / <code>UU</code> / <code>FL</code> / <code>RD</code> / <code>OL</code> / <code>LL</code>) で始まっていない。</p>
+            <p>YouTube のプレイリスト URL <code>https://www.youtube.com/playlist?list=PLxxxxxxxx</code> の <code>list=</code> 以降をそのまま指定してください。</p>
+
+            <h3>4. 動画が更新されない (新しい動画がアップされても表示が古いまま)</h3>
+            <p><strong>原因:</strong> transient キャッシュが保持されている。デフォルトは 3600 秒 (1 時間) で自動更新されます。</p>
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-body">
+                    <p>管理画面の「設定」タブ下部「キャッシュ管理」→「キャッシュをすべてクリア」をクリック</p>
+                </div>
+            </div>
+            <figure class="screenshot">
+                <img src="images/screenshots/04-cache-clear-notice.png" alt="キャッシュクリア完了の通知" class="lightbox-trigger">
+                <figcaption>図: キャッシュクリア成功時の admin_notice</figcaption>
+            </figure>
+            <div class="callout callout-tip">
+                <p>キャッシュ秒数を短くしたい場合はショートコード属性 <code>cache</code> で個別指定できます (例: <code>cache="600"</code> で 10 分)。<code>cache="0"</code> でキャッシュを完全に無効化できますが、表示のたびに API クォータを消費するため非推奨です。</p>
+            </div>
+
+            <h3>5. 「YouTube API リクエストに失敗しました」 / quotaExceeded</h3>
+            <p><strong>原因:</strong> YouTube Data API v3 の 1 日あたりクォータ (デフォルト 10,000 ユニット) を消費し切った。</p>
+            <ul>
+                <li>翌日まで待つ (太平洋時間 0 時にリセット)</li>
+                <li>Google Cloud Console から「割り当てを増やす」リクエストを送る</li>
+                <li>cache 秒数を長くしてリクエスト回数を減らす (推奨 86400 = 24 時間)</li>
+                <li><code>order="popular"</code> / <code>order="random"</code> は通常の 3 倍の取得量を消費するため、必要なときだけ使用</li>
+            </ul>
+
+            <h3>6. リンク文字色がオレンジで下線になる (テーマと衝突)</h3>
+            <p><strong>原因:</strong> テーマの <code>a</code> 要素 CSS が本プラグインのスタイルを上書き。本プラグインは specificity を高めたセレクタで対応していますが、テーマが <code>!important</code> を多用している場合に発生します。</p>
+            <p>子テーマの追加 CSS に以下を加えてください。</p>
+            <pre><code>.kstls-tubelist a.kstls-link,
+.kstls-tubelist a.kstls-link:link,
+.kstls-tubelist a.kstls-link:visited {
+    color: inherit !important;
+    text-decoration: none !important;
+}</code></pre>
+
+            <h3>7. ページネーション・カルーセル・もっと見るが動かない</h3>
+            <p><strong>原因:</strong> JavaScript が読み込まれていない、または他プラグイン / テーマの JS とコンフリクト。</p>
+            <ul>
+                <li>ブラウザの開発者ツール (F12) → Console タブでエラーを確認</li>
+                <li>Network タブで <code>kashiwazaki-seo-tubelist-shortcode.js</code> が 200 で読み込まれているか確認</li>
+                <li>他の JS プラグイン (キャッシュ系、Minify 系) を一時的に無効化して切り分け</li>
+                <li>テーマの jQuery 競合の場合は、テーマの jQuery 読み込み方法を確認</li>
+            </ul>
+
+            <h3>8. CDN (Cloudflare 等) で古い CSS / JS が返る</h3>
+            <p><strong>原因:</strong> CDN 側で長期キャッシュされている。</p>
+            <p>本プラグインは <code>filemtime()</code> を使った自動 cache busting に対応しています (URL に <code>?ver=1.0.0.&lt;数値&gt;</code> が付く)。プラグインのファイルを更新すると <code>filemtime()</code> が変わり、CDN は新しい URL として再取得します。</p>
+            <p>それでも更新されない場合は、CDN 側で手動 purge してください。</p>
+
+            <h3>9. ハンドル (@xxx) を指定しても動画が出ない</h3>
+            <p><strong>原因:</strong> <code>handle</code> 属性に指定したハンドルが YouTube で実在しない、または別のチャンネル設定。</p>
+            <ul>
+                <li>YouTube でハンドル URL (<code>https://www.youtube.com/@xxx</code>) にアクセスして実在を確認</li>
+                <li>ハンドルが存在する場合でも、Google が <code>forHandle</code> API パラメータでまだ解決していないケースがあります。確実な方法はチャンネルページから UC... ID を取得して <code>channel="UC..."</code> で指定する方法です</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>動作要件</h2>
+            <table>
+                <thead>
+                    <tr><th>項目</th><th>要件</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>WordPress</td><td>5.0 以上 (Tested up to 6.7)</td></tr>
+                    <tr><td>PHP</td><td>7.2 以上 (推奨: 8.0+)</td></tr>
+                    <tr><td>PHP 拡張</td><td>mbstring (description 文字数カウント用、未インストール時は strlen フォールバック)</td></tr>
+                    <tr><td>外部通信</td><td><code>https://www.googleapis.com/</code> への HTTPS 通信 (timeout 15 秒)</td></tr>
+                    <tr><td>API キー</td><td>YouTube Data API v3 のキー (Google Cloud Console)</td></tr>
+                    <tr><td>ブラウザ</td><td>Chrome / Edge / Firefox / Safari の最新 2 バージョン (CSS :has() フォールバック JS あり)</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>技術仕様</h2>
+            <ul>
+                <li><strong>ライセンス:</strong> GPL v2 or later</li>
+                <li><strong>Text Domain:</strong> <code>kashiwazaki-seo-tubelist-shortcode</code></li>
+                <li><strong>オプションキー:</strong> <code>kashiwazaki_seo_tubelist_shortcode_settings</code> (wp_options)</li>
+                <li><strong>transient プレフィックス:</strong> <code>kstls_cache_</code></li>
+                <li><strong>使用 YouTube API エンドポイント:</strong> <code>/channels</code> / <code>/playlistItems</code> / <code>/videos</code> / <code>/i18nLanguages</code> (テスト用)</li>
+                <li><strong>nonce:</strong> キャッシュクリア用 + API キー テスト用 の 2 種類</li>
+                <li><strong>権限:</strong> 設定変更は <code>manage_options</code>、エラー表示は <code>edit_posts</code></li>
+                <li><strong>マルチサイト:</strong> uninstall.php でサイト単位にオプションと transient を削除</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>アンインストール時の挙動</h2>
+            <p>プラグインを WordPress 管理画面から「削除」した場合、<code>uninstall.php</code> が自動実行されて以下を削除します。</p>
+            <ul>
+                <li>オプション <code>kashiwazaki_seo_tubelist_shortcode_settings</code></li>
+                <li>すべての transient (<code>_transient_kstls_cache_*</code> と <code>_transient_timeout_kstls_cache_*</code>)</li>
+                <li>マルチサイトの場合は全サブサイトに対しても同様に削除</li>
+            </ul>
+            <div class="callout callout-note">
+                <p>単に「無効化」した場合は transient キャッシュのみ削除され、オプション (API キー等) は保持されます。後で再有効化したときに設定をやり直さなくて済みます。</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>サポート</h2>
+            <p>本マニュアルで解決しない場合や、機能追加のご相談は作者まで。</p>
+            <ul>
+                <li>作者プロフィール: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></li>
+                <li>サイト: <a href="https://www.tsuyoshikashiwazaki.jp" target="_blank" rel="noopener">https://www.tsuyoshikashiwazaki.jp</a></li>
+            </ul>
+        </section>
+
+        <nav class="page-nav">
+            <a href="seo-features.html" class="prev">&laquo; SEO 機能</a>
+            <span></span>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
+            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.0</p>
+        </footer>
+    </main>
+
+    <div class="lightbox"></div>
+    <script src="js/manual.js"></script>
+</body>
+</html>

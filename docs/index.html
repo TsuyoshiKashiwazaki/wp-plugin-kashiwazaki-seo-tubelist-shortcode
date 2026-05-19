@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>概要 - TubeList Shortcode マニュアル</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">TubeList Shortcode</h2>
+            <span class="version">v1.0.0</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="shortcode.html">ショートコード</a></li>
+            <li><a href="display-modes.html">表示モード</a></li>
+            <li><a href="customization.html">カスタマイズ</a></li>
+            <li><a href="seo-features.html">SEO 機能</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <h1>Kashiwazaki SEO TubeList Shortcode マニュアル</h1>
+        <img src="images/main-visual.png" alt="SEO TubeList メインビジュアル" style="width:100%; border-radius:8px; margin-bottom:24px;">
+        <p class="lead">YouTube のチャンネル・プレイリスト・ハンドルを指定するだけで、レスポンシブな動画一覧をショートコード <code>[ks_tubelist]</code> で固定ページや投稿に埋め込める WordPress プラグインです。表示モード 4 種・SEO 構造化データ・アクセシビリティ・ダークモード自動対応まで標準装備しています。</p>
+
+        <figure class="infographic">
+            <img src="images/infographics/overview-flow.png" alt="プラグイン全体のワークフロー" class="lightbox-trigger">
+            <figcaption>図: ショートコード呼び出しから動画一覧描画までの流れ</figcaption>
+        </figure>
+
+        <section>
+            <h2>主要機能</h2>
+            <div class="feature-cards">
+                <div class="feature-card">
+                    <h3>3 種類のソースに対応</h3>
+                    <p>チャンネル ID (UC...)、プレイリスト ID (PL/UU/FL...)、@ ハンドルのいずれを指定しても、YouTube Data API v3 経由で動画一覧を取得して表示できます。</p>
+                </div>
+                <div class="feature-card">
+                    <h3>4 つの表示モード</h3>
+                    <p>グリッド・ページネーション・もっと見るボタン・カルーセルの 4 モードをショートコード属性 <code>mode</code> ひとつで切り替え。レスポンシブで自動調整されます。</p>
+                </div>
+                <div class="feature-card">
+                    <h3>SEO + a11y + パフォーマンス</h3>
+                    <p>JSON-LD VideoObject 出力、ARIA / キーボード操作、prefers-reduced-motion・ダークモード自動対応、initial batch eager + filemtime cache busting まで標準装備。</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>クイックスタート</h2>
+            <p>最小構成で動画一覧を表示するための 3 ステップです。</p>
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-body">
+                    <h3>API キーを設定</h3>
+                    <p>管理画面「Kashiwazaki SEO TubeList Shortcode」→「設定」タブで YouTube Data API v3 のキーを保存します。詳しくは <a href="setup.html">インストール・初期設定</a> を参照してください。</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-body">
+                    <h3>ショートコードを記述</h3>
+                    <p>固定ページや投稿の本文に以下を貼り付けるだけで動画一覧が表示されます。</p>
+                    <pre><code>[ks_tubelist channel="UCxxxxxxxxxxxxxxxxxxxx" count="12" cols="3" mode="loadmore" per_page="6"]</code></pre>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-body">
+                    <h3>表示を調整</h3>
+                    <p>列数・並び順・表示項目・表示モードは <a href="shortcode.html">ショートコード属性</a> で個別に上書きできます。CSS 変数で配色・余白も簡単にカスタマイズできます。</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>目次</h2>
+            <ul>
+                <li><a href="index.html">概要</a> - プラグインの全体像と主要機能</li>
+                <li><a href="setup.html">インストール・初期設定</a> - インストール手順 / API キーの取得 / 管理画面の使い方</li>
+                <li><a href="shortcode.html">ショートコード</a> - <code>[ks_tubelist]</code> の構文と全 15 属性のリファレンス</li>
+                <li><a href="display-modes.html">表示モード</a> - grid / paginate / loadmore / carousel の挙動と使い分け</li>
+                <li><a href="customization.html">カスタマイズ</a> - CSS 変数 21 個 / ダークモード / アクセシビリティ仕様</li>
+                <li><a href="seo-features.html">SEO 機能</a> - JSON-LD 構造化データ / 見出しレベル制御</li>
+                <li><a href="troubleshooting.html">トラブルシューティング</a> - よくある問題と解決方法</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>動作要件</h2>
+            <ul>
+                <li>WordPress 5.0 以上</li>
+                <li>PHP 7.2 以上</li>
+                <li>YouTube Data API v3 のキー (Google Cloud Console で無料発行)</li>
+                <li>サーバーから <code>https://www.googleapis.com/</code> への HTTPS 通信が可能であること</li>
+            </ul>
+        </section>
+
+        <nav class="page-nav">
+            <span></span>
+            <a href="setup.html" class="next">インストール・初期設定 &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
+            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.0</p>
+        </footer>
+    </main>
+
+    <div class="lightbox"></div>
+    <script src="js/manual.js"></script>
+</body>
+</html>

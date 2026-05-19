@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO 機能 - TubeList Shortcode マニュアル</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">TubeList Shortcode</h2>
+            <span class="version">v1.0.0</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="shortcode.html">ショートコード</a></li>
+            <li><a href="display-modes.html">表示モード</a></li>
+            <li><a href="customization.html">カスタマイズ</a></li>
+            <li><a href="seo-features.html">SEO 機能</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <h1>SEO 機能</h1>
+        <p class="lead">検索エンジン向けの構造化データ出力と、見出し階層の細かな制御をショートコード属性ひとつで切り替えられます。動画コンテンツを含むページの SEO スコア改善に直結する 2 つの機能です。</p>
+
+        <section>
+            <h2>JSON-LD 構造化データ出力</h2>
+            <p>ショートコードに <code>jsonld="yes"</code> を指定すると、表示している動画のメタ情報を schema.org の <code>ItemList</code> + <code>VideoObject</code> 形式で JSON-LD として出力します。Google の動画リッチリザルトの候補として認識される可能性が高まります。</p>
+            <pre><code>[ks_tubelist channel="UCxxxx" count="12" cols="3" mode="loadmore" per_page="6" jsonld="yes"]</code></pre>
+
+            <h3>出力される JSON-LD の構造</h3>
+            <pre><code>&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@type": "VideoObject",
+        "name": "動画タイトル",
+        "thumbnailUrl": "https://i.ytimg.com/vi/.../maxresdefault.jpg",
+        "contentUrl": "https://www.youtube.com/watch?v=...",
+        "embedUrl": "https://www.youtube.com/embed/...",
+        "uploadDate": "2026-04-01T09:00:00Z",
+        "description": "動画の説明 (最大 5000 文字)",
+        "duration": "PT12M34S",
+        "interactionStatistic": {
+          "@type": "InteractionCounter",
+          "interactionType": { "@type": "WatchAction" },
+          "userInteractionCount": 12345
+        }
+      }
+    },
+    // ... 他の動画
+  ]
+}
+&lt;/script&gt;</code></pre>
+
+            <h3>含まれるプロパティ</h3>
+            <table>
+                <thead>
+                    <tr><th>プロパティ</th><th>取得元</th><th>備考</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>name</code></td><td>snippet.title</td><td>動画タイトル</td></tr>
+                    <tr><td><code>thumbnailUrl</code></td><td>snippet.thumbnails</td><td>maxres → standard → high → medium → default の順で最高解像度を選択</td></tr>
+                    <tr><td><code>contentUrl</code></td><td>video ID から組立</td><td><code>youtube.com/watch?v=...</code></td></tr>
+                    <tr><td><code>embedUrl</code></td><td>video ID から組立</td><td><code>youtube.com/embed/...</code></td></tr>
+                    <tr><td><code>uploadDate</code></td><td>snippet.publishedAt</td><td>ISO 8601 形式 (例: <code>2026-05-19T12:34:56Z</code>)</td></tr>
+                    <tr><td><code>description</code></td><td>snippet.description</td><td>mb_substr で最大 5000 文字に切り詰め</td></tr>
+                    <tr><td><code>duration</code></td><td>contentDetails.duration</td><td>ISO 8601 期間形式 (例: <code>PT12M34S</code>)</td></tr>
+                    <tr><td><code>interactionStatistic</code></td><td>statistics.viewCount</td><td>WatchAction の累計再生数</td></tr>
+                </tbody>
+            </table>
+
+            <div class="callout callout-tip">
+                <p>JSON-LD は HTML 末尾に追加されるため、ページの見た目には一切影響しません。Google の <a href="https://search.google.com/test/rich-results" target="_blank" rel="noopener">リッチリザルトテスト</a> で出力結果を確認できます。</p>
+            </div>
+            <div class="callout callout-note">
+                <p>JSON-LD を出力するかどうかはページ単位で選んでください。すべてのページで全件出力すると、別ページに同じ <code>VideoObject</code> が重複登録されるため、検索エンジンにとってノイズになります。</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>見出しレベル (heading_level) 制御</h2>
+            <p>動画タイトルは既定で <code>&lt;h3&gt;</code> として出力されますが、<code>heading_level</code> 属性で <code>h2〜h6</code> を選べます。ページの見出し階層や、目次プラグインの拾われ方に応じて調整できます。</p>
+            <pre><code>[ks_tubelist channel="UCxxxx" count="12" cols="3" heading_level="4"]</code></pre>
+
+            <h3>ユースケース</h3>
+            <table>
+                <thead>
+                    <tr><th>状況</th><th>推奨 heading_level</th><th>理由</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>ページ全体のメインコンテンツ</td>
+                        <td>2 または 3</td>
+                        <td>見出し階層の上位として SEO 評価に貢献</td>
+                    </tr>
+                    <tr>
+                        <td>サイドバーや関連動画ウィジェット</td>
+                        <td>4 または 5</td>
+                        <td>ページのメイン階層に影響しない</td>
+                    </tr>
+                    <tr>
+                        <td>目次プラグインから除外したい</td>
+                        <td>5 または 6</td>
+                        <td>多くの目次プラグインは h2-h3 のみを対象にする</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="callout callout-warning">
+                <p><strong>見出しレベルのジャンプは避ける。</strong> ページに <code>h2</code> しかない箇所の直後に <code>h5</code> を出すと階層が飛んで a11y / SEO ともに減点。直前の見出しレベル + 1 を目安に設定してください。</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>その他の SEO 寄与要素</h2>
+            <h3>img 属性の最適化</h3>
+            <ul>
+                <li>初回 <code>per_page</code> 件のサムネに <code>loading="eager"</code> + <code>fetchpriority="high"</code> → LCP (Largest Contentful Paint) 改善</li>
+                <li>それ以降は <code>loading="lazy"</code> + <code>decoding="async"</code> → ページ初期表示を高速化</li>
+                <li><code>alt</code> 属性に動画タイトルを設定 → 画像検索でのインデックス対象に</li>
+            </ul>
+
+            <h3>セマンティックな HTML 構造</h3>
+            <ul>
+                <li>外側 wrapper: <code>&lt;div role="region" aria-label="動画一覧"&gt;</code></li>
+                <li>動画リスト: <code>&lt;ul class="kstls-grid"&gt;&lt;li class="kstls-item"&gt;</code></li>
+                <li>動画タイトル: <code>&lt;h2&gt;〜&lt;h6&gt;</code> (heading_level 属性で制御)</li>
+                <li>公開日: <code>&lt;time datetime="YYYY-MM-DD"&gt;</code></li>
+                <li>ページネーション: <code>&lt;nav aria-label="ページ送り"&gt;</code></li>
+            </ul>
+
+            <h3>キャッシュとレスポンス時間</h3>
+            <ul>
+                <li>YouTube API レスポンスを transient で保持 (デフォルト 3600 秒)</li>
+                <li>同一ショートコード呼び出しは DB 1 クエリで完結 → サーバー応答時間 (TTFB) を短縮</li>
+                <li>API キー変更時はキャッシュを自動全消去 → 表示不整合を防止</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>JSON-LD 出力サンプルの検証</h2>
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-body">
+                    <h3>テスト用のページを用意</h3>
+                    <p>固定ページに <code>jsonld="yes"</code> 付きのショートコードを設置して保存。</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-body">
+                    <h3>リッチリザルトテストにかける</h3>
+                    <p><a href="https://search.google.com/test/rich-results" target="_blank" rel="noopener">https://search.google.com/test/rich-results</a> にページ URL を入力して「URL をテスト」。</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-body">
+                    <h3>「動画」が検出されることを確認</h3>
+                    <p>結果ページの「検出されたアイテム」欄に「動画」(VideoObject) が表示されれば OK。エラーや警告があれば JSON-LD の内容を確認してください。</p>
+                </div>
+            </div>
+        </section>
+
+        <nav class="page-nav">
+            <a href="customization.html" class="prev">&laquo; カスタマイズ</a>
+            <a href="troubleshooting.html" class="next">トラブルシューティング &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
+            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.0</p>
+        </footer>
+    </main>
+
+    <div class="lightbox"></div>
+    <script src="js/manual.js"></script>
+</body>
+</html>

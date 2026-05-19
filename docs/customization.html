@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>カスタマイズ - TubeList Shortcode マニュアル</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">TubeList Shortcode</h2>
+            <span class="version">v1.0.0</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="shortcode.html">ショートコード</a></li>
+            <li><a href="display-modes.html">表示モード</a></li>
+            <li><a href="customization.html">カスタマイズ</a></li>
+            <li><a href="seo-features.html">SEO 機能</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <h1>カスタマイズ</h1>
+        <p class="lead">CSS カスタムプロパティ (CSS 変数) 21 個で配色・余白・行数・ヘッダー高さ補正まで子テーマからクリーンに上書きできます。ダークモード / アクセシビリティ / レスポンシブも標準対応です。</p>
+
+        <section>
+            <h2>CSS 変数の上書き方法</h2>
+            <p>子テーマの <code>style.css</code> や追加 CSS で <code>.kstls-tubelist</code> セレクタに対して変数を再定義します。</p>
+            <pre><code>.kstls-tubelist {
+    --kstls-gap: 24px;
+    --kstls-radius: 10px;
+    --kstls-title-color: #111;
+    --kstls-title-lines: 3;
+    --kstls-sub-color: #888;
+}</code></pre>
+            <p>特定のショートコードだけに適用したい場合は、ショートコードを囲む親要素にクラスを付けて scoping します。</p>
+        </section>
+
+        <section>
+            <h2>全 CSS 変数一覧 (21 個)</h2>
+            <h3>レイアウト系</h3>
+            <table>
+                <thead>
+                    <tr><th>変数</th><th>初期値</th><th>用途</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>--kstls-cols</code></td><td>3</td><td>グリッド列数 (ショートコード <code>cols</code> 属性で自動上書き)</td></tr>
+                    <tr><td><code>--kstls-gap</code></td><td>20px</td><td>カード間の隙間</td></tr>
+                    <tr><td><code>--kstls-radius</code></td><td>6px</td><td>サムネイル・ボタンの角丸半径</td></tr>
+                    <tr><td><code>--kstls-title-lines</code></td><td>2</td><td>タイトルの行数制限 (<code>title_lines</code> 属性で自動上書き)</td></tr>
+                    <tr><td><code>--kstls-scroll-offset</code></td><td>80px</td><td>ページネーション切替時のスクロール上端オフセット (固定ヘッダー対応)</td></tr>
+                </tbody>
+            </table>
+
+            <h3>配色 — 文字・リンク</h3>
+            <table>
+                <thead>
+                    <tr><th>変数</th><th>初期値</th><th>用途</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>--kstls-title-color</code></td><td>#1d2327</td><td>タイトル文字色</td></tr>
+                    <tr><td><code>--kstls-sub-color</code></td><td>#646970</td><td>日付・視聴回数・概要文の文字色</td></tr>
+                    <tr><td><code>--kstls-link-color</code></td><td>inherit</td><td>カード全体リンクの文字色 (テーマからの継承)</td></tr>
+                    <tr><td><code>--kstls-bg</code></td><td>transparent</td><td>コンテナ全体の背景色</td></tr>
+                </tbody>
+            </table>
+
+            <h3>配色 — コントロール (ボタン)</h3>
+            <table>
+                <thead>
+                    <tr><th>変数</th><th>初期値</th><th>用途</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>--kstls-control-bg</code></td><td>#ffffff</td><td>ページ番号 / 矢印ボタンの背景</td></tr>
+                    <tr><td><code>--kstls-control-color</code></td><td>#1d2327</td><td>同 文字色</td></tr>
+                    <tr><td><code>--kstls-control-border</code></td><td>#d0d4d9</td><td>同 ボーダー色</td></tr>
+                    <tr><td><code>--kstls-control-active-bg</code></td><td>#1d2327</td><td>現在ページ / 「もっと見る」ボタンの背景</td></tr>
+                    <tr><td><code>--kstls-control-active-color</code></td><td>#ffffff</td><td>同 文字色</td></tr>
+                </tbody>
+            </table>
+
+            <h3>配色 — その他</h3>
+            <table>
+                <thead>
+                    <tr><th>変数</th><th>初期値</th><th>用途</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>--kstls-duration-bg</code></td><td>rgba(0,0,0,0.75)</td><td>サムネ右下の再生時間バッジ背景</td></tr>
+                    <tr><td><code>--kstls-duration-color</code></td><td>#ffffff</td><td>同 文字色</td></tr>
+                    <tr><td><code>--kstls-error-bg</code></td><td>#fff7f7</td><td>エラーメッセージ背景 (編集者にのみ表示)</td></tr>
+                    <tr><td><code>--kstls-error-border</code></td><td>#d63638</td><td>同 左ボーダー</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>ダークモード自動対応</h2>
+            <p>OS / ブラウザのダークモード設定 (<code>prefers-color-scheme: dark</code>) を検知すると、CSS 変数 8 個が自動的に上書きされます。利用者側で何もする必要はありません。</p>
+            <pre><code>@media (prefers-color-scheme: dark) {
+    .kstls-tubelist:not(.kstls-no-dark) {
+        --kstls-title-color: #f0f0f1;
+        --kstls-sub-color: #b4b8be;
+        --kstls-control-bg: #2c3338;
+        --kstls-control-color: #f0f0f1;
+        --kstls-control-border: #50575e;
+        --kstls-control-active-bg: #f0f0f1;
+        --kstls-control-active-color: #1d2327;
+        --kstls-duration-bg: rgba(0, 0, 0, 0.85);
+    }
+}</code></pre>
+            <div class="callout callout-tip">
+                <p>ダークモード自動対応を <strong>無効化したい</strong>場合は、ショートコードを囲む親要素にクラス <code>kstls-no-dark</code> を付与してください。例: <code>&lt;div class="kstls-no-dark"&gt;[ks_tubelist ...]&lt;/div&gt;</code></p>
+            </div>
+        </section>
+
+        <section>
+            <h2>アクセシビリティ仕様</h2>
+            <h3>ARIA 属性</h3>
+            <ul>
+                <li>外側 wrapper に <code>role="region"</code> + <code>aria-label="動画一覧"</code></li>
+                <li>カルーセル prev/next: <code>aria-label="前へスクロール"</code> / <code>aria-controls="(instance-id)"</code></li>
+                <li>ページネーション数字: <code>aria-label="ページ N"</code> / 現在ページに <code>aria-current="page"</code></li>
+                <li>もっと見るラッパー: <code>aria-live="polite"</code> で残数更新を通知</li>
+                <li>区切り文字 (・) は <code>aria-hidden="true"</code> でスクリーンリーダーから除外</li>
+            </ul>
+
+            <h3>prefers-reduced-motion 対応</h3>
+            <p>「視覚効果を減らす」設定の利用者には、トランジション・スムーズスクロール・カルーセル scroll-snap がすべて無効化されます。</p>
+            <pre><code>@media (prefers-reduced-motion: reduce) {
+    .kstls-tubelist *,
+    .kstls-tubelist *::before,
+    .kstls-tubelist *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+    }
+}</code></pre>
+
+            <h3>キーボード操作</h3>
+            <ul>
+                <li>カルーセル viewport が <code>tabindex="0"</code> でフォーカス可能</li>
+                <li>ArrowLeft / ArrowRight: 約 90% 分スクロール</li>
+                <li>Home / End: 先頭 / 末尾へジャンプ</li>
+                <li>ページネーション・もっと見る・詳細トグルはすべて <code>&lt;button&gt;</code> / <code>&lt;details&gt;</code> で実装、ネイティブのキーボード操作に対応</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>テーマとの衝突対策</h2>
+            <p>多くのテーマは <code>.entry-content a</code> 等にオレンジ色や下線を設定しています。本プラグインは specificity を高めた以下のセレクタで強制的に上書きします。</p>
+            <pre><code>.kstls-tubelist a.kstls-link,
+.kstls-tubelist a.kstls-link:link,
+.kstls-tubelist a.kstls-link:visited,
+.kstls-tubelist a.kstls-link:hover,
+.kstls-tubelist a.kstls-link:focus,
+.kstls-tubelist a.kstls-link:active {
+    color: var(--kstls-link-color, inherit);
+    text-decoration: none;
+    text-decoration-line: none;
+    text-decoration-color: transparent;
+    border: 0;
+    box-shadow: none;
+}</code></pre>
+            <p>テーマがさらに強い <code>!important</code> を使っている場合は、子テーマで上記セレクタに <code>!important</code> を追加してください。</p>
+        </section>
+
+        <section>
+            <h2>パフォーマンス機能</h2>
+            <ul>
+                <li><strong>filemtime cache busting</strong>: CSS / JS の URL に <code>?ver=1.0.0.&lt;filemtime&gt;</code> を付与。ファイル更新時に CDN キャッシュが即座に切り替わります</li>
+                <li><strong>FOUC 防止</strong>: 本文にショートコードが検出された場合、<code>wp_head</code> 段階で CSS を先行 enqueue</li>
+                <li><strong>初回バッチ eager</strong>: per_page 件目までのサムネは <code>loading="eager"</code> + <code>fetchpriority="high"</code> で LCP 改善</li>
+                <li><strong>後続 lazy</strong>: per_page 件目以降は <code>loading="lazy"</code> + <code>decoding="async"</code></li>
+                <li><strong>transient キャッシュ</strong>: 取得元 + 件数 + 並び順の組み合わせを MD5 キーで保持 (デフォルト 3600 秒)</li>
+            </ul>
+        </section>
+
+        <nav class="page-nav">
+            <a href="display-modes.html" class="prev">&laquo; 表示モード</a>
+            <a href="seo-features.html" class="next">SEO 機能 &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
+            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.0</p>
+        </footer>
+    </main>
+
+    <div class="lightbox"></div>
+    <script src="js/manual.js"></script>
+</body>
+</html>
