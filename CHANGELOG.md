@@ -4,6 +4,24 @@
 
 形式は [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) に準拠し、バージョニングは [Semantic Versioning](https://semver.org/lang/ja/) に従います。
 
+## [1.0.1] - 2026-06-10
+
+### Added
+
+- 単発動画指定に対応: 取得元属性 `video` を追加。動画ID（11文字）または動画URL（`watch?v=` / `youtu.be` / `shorts` / `embed` / `live` 形式）をカンマ区切りで複数指定可能（最大200件、重複は自動除去）
+- `video` 指定時のスマートデフォルト: `count` 未指定なら指定した動画を全件表示、`order` 未指定なら記述順を維持
+- 並び順 `order="manual"` を追加（取得元の並び順を維持。`video` は記述順、`playlist` は登録順）
+- エディタ経由で `&` が `&amp;` にエスケープされた動画URLにも対応
+
+### Changed
+
+- 取得元の優先順位（`video` > `playlist` > `handle` > `channel`）を実装とドキュメントで統一。`video` 指定時は他の取得元の形式チェックをスキップし、宣言した優先順位どおりに解決するよう修正
+
+### Security
+
+- JSON-LD 構造化データ出力時のスラッシュエスケープを有効化し、動画説明文に含まれる `</script>` によるスクリプト挿入（クロスサイトスクリプティング）を防止
+- `video` 属性の動画URLに YouTube ドメイン（`youtube.com` / `youtu.be`）のホスト検証を追加し、非 YouTube ホストからの動画ID抽出を防止
+
 ## [1.0.0] - 2026-05-19
 
 ### Added
@@ -57,4 +75,5 @@
 - `uninstall.php`: オプション + transient の完全削除（マルチサイト対応）
 - マニュアル `docs/` 一式（HTML 7 ページ + スクリーンショット 14 枚 + メインビジュアル + 図解 2 枚）
 
+[1.0.1]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-tubelist-shortcode/releases/tag/v1.0.1
 [1.0.0]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-tubelist-shortcode/releases/tag/v1.0.0

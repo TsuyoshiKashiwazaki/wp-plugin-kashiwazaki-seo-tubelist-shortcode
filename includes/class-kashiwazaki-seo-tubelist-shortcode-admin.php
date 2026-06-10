@@ -362,6 +362,7 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Admin {
         <p><code>[ks_tubelist playlist="PLxxxx" count="12" cols="3" order="newest" show="title,date"]</code></p>
         <p><code>[ks_tubelist channel="UCxxxx" count="8" cols="4" order="popular" show="title,date,duration"]</code></p>
         <p><code>[ks_tubelist handle="@MyChannel" count="8" cols="3" order="newest"]</code></p>
+        <p><code>[ks_tubelist video="dQw4w9WgXcQ, https://youtu.be/xxxxxxxxxxx" cols="2"]</code></p>
         <p><code>[ks_tubelist channel="UCxxxx" count="6" cols="2" show="title,date,description" excerpt_length="160"]</code></p>
         <p><code>[ks_tubelist channel="UCxxxx" count="60" cols="3" mode="paginate" per_page="12"]</code></p>
         <p><code>[ks_tubelist channel="UCxxxx" count="30" cols="4" mode="carousel" per_page="4"]</code></p>
@@ -381,17 +382,22 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Admin {
                 <tr>
                     <td><code>channel</code></td>
                     <td>―</td>
-                    <td><?php esc_html_e( 'YouTube チャンネルID（UC で始まる文字列）。playlist / handle と排他。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
+                    <td><?php esc_html_e( 'YouTube チャンネルID（UC で始まる文字列）。複数取得元の同時指定時は video > playlist > handle > channel の優先順で1つ採用。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
                 </tr>
                 <tr>
                     <td><code>playlist</code></td>
                     <td>―</td>
-                    <td><?php esc_html_e( 'プレイリストID（PL / UU / FL 等で始まる文字列）。channel / handle と排他。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
+                    <td><?php esc_html_e( 'プレイリストID（PL / UU / FL 等で始まる文字列）。複数取得元の同時指定時は video > playlist > handle > channel の優先順で1つ採用。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
                 </tr>
                 <tr>
                     <td><code>handle</code></td>
                     <td>―</td>
-                    <td><?php esc_html_e( 'ハンドル（例: @MyChannel）。channel / playlist と排他。API で内部的にチャンネルIDへ解決。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
+                    <td><?php esc_html_e( 'ハンドル（例: @MyChannel）。API で内部的にチャンネルIDへ解決。複数取得元の同時指定時は video > playlist > handle > channel の優先順で1つ採用。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
+                </tr>
+                <tr>
+                    <td><code>video</code></td>
+                    <td>―</td>
+                    <td><?php esc_html_e( '動画ID（11文字）または動画URL（watch / youtu.be / shorts / embed / live）。カンマ区切りで複数指定可。複数取得元の同時指定時は video > playlist > handle > channel の優先順で1つ採用。count 未指定なら全件表示、order 未指定なら記述順。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
                 </tr>
                 <tr>
                     <td><code>count</code></td>
@@ -416,7 +422,7 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Admin {
                 <tr>
                     <td><code>order</code></td>
                     <td>newest</td>
-                    <td><?php esc_html_e( '並び順。newest / oldest / popular / random。popular は count×3 件を取得した中での再生数順。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
+                    <td><?php esc_html_e( '並び順。newest / oldest / popular / random / manual。popular は count×3 件を取得した中での再生数順。manual は取得元の並び（video は記述順、playlist は登録順）を維持。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
                 </tr>
                 <tr>
                     <td><code>show</code></td>

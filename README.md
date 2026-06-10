@@ -1,6 +1,6 @@
 # Kashiwazaki SEO TubeList Shortcode
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)
+![Version](https://img.shields.io/badge/version-1.0.1-blue.svg)
 ![WordPress](https://img.shields.io/badge/WordPress-5.0%2B-blue.svg)
 ![PHP](https://img.shields.io/badge/PHP-7.2%2B-blue.svg)
 ![License](https://img.shields.io/badge/license-GPL%20v2-blue.svg)
@@ -10,9 +10,9 @@ YouTube のチャンネルID / プレイリストID / @ハンドルを指定し�
 ## 主な機能
 
 - ショートコード `[ks_tubelist]` による動画一覧の埋め込み
-- 取得元: チャンネルID (`UC...`) / プレイリストID (`PL/UU/FL/RD/OL/LL...`) / @ハンドル (`@MyChannel`) に対応
+- 取得元: チャンネルID (`UC...`) / プレイリストID (`PL/UU/FL/RD/OL/LL...`) / @ハンドル (`@MyChannel`) / 単発動画 (`video` 属性に動画ID・URL をカンマ区切りで複数指定可) に対応
 - 表示モード: グリッド / ページネーション（数字ボタン）/ もっと見る / カルーセル（横スクロール）
-- 並び順: 新しい順 / 古い順 / 人気順（視聴回数）/ ランダム
+- 並び順: 新しい順 / 古い順 / 人気順（視聴回数）/ ランダム / 取得元の並び順を維持（`manual`）
 - 表示項目: タイトル / 公開日 / 再生時間 / 視聴回数 / 概要（説明文）
 - 概要文の `<details>` ベースのアコーディオン展開（JS不要、`:has()` 非対応ブラウザは JS フォールバック）
 - 見出しレベル制御（`heading_level` 属性で h2-h6 を選択、目次プラグイン対策）
@@ -69,6 +69,15 @@ YouTube のチャンネルID / プレイリストID / @ハンドルを指定し�
 [ks_tubelist handle="@MyChannel" count="6" cols="3" mode="loadmore" per_page="6"]
 ```
 
+### 単発動画・動画URLから取得
+
+動画ID または動画URL（`watch?v=` / `youtu.be` / `shorts` / `embed` / `live` 形式）をカンマ区切りで指定できます。`count` 未指定なら指定した動画を全件表示、`order` 未指定なら記述順のまま表示します。
+
+```
+[ks_tubelist video="dQw4w9WgXcQ" cols="1"]
+[ks_tubelist video="dQw4w9WgXcQ, https://youtu.be/xxxxxxxxxxx, https://www.youtube.com/watch?v=yyyyyyyyyyy" cols="3"]
+```
+
 ### もっと見る + 説明文 + JSON-LD 出力
 
 ```
@@ -80,14 +89,17 @@ YouTube のチャンネルID / プレイリストID / @ハンドルを指定し�
 
 | 属性 | 初期値 | 説明 |
 |------|--------|------|
-| `channel` | ― | YouTube チャンネルID（`UC` で始まる識別子）。他の取得元と排他 |
-| `playlist` | ― | プレイリストID（`PL` / `UU` / `FL` / `RD` / `OL` / `LL` 始まり）。他の取得元と排他 |
+| `channel` | ― | YouTube チャンネルID（`UC` で始まる識別子） |
+| `playlist` | ― | プレイリストID（`PL` / `UU` / `FL` / `RD` / `OL` / `LL` 始まり） |
 | `handle` | ― | @ハンドル（例: `@MyChannel`）。内部で API がチャンネルIDに解決 |
-| `count` | `12` | 取得する動画件数（1〜200） |
+| `video` | ― | 動画ID（11文字）または動画URL。カンマ区切りで複数指定可（最大200件） |
+
+> 取得元（`channel` / `playlist` / `handle` / `video`）は通常いずれか 1 つを指定します。複数同時指定した場合は `video` > `playlist` > `handle` > `channel` の優先順で 1 つだけが採用されます。
+| `count` | `12` | 取得する動画件数（1〜200）。`video` 指定時に未指定なら指定した動画を全件表示 |
 | `mode` | 管理画面の既定値 | 表示モード。`grid` / `paginate` / `loadmore` / `carousel` |
 | `per_page` | 管理画面の既定値 | 1ページ（1スクリーン）に表示する件数 |
 | `cols` | `3` | グリッドの列数（1〜8）。画面幅に応じて自動で減少 |
-| `order` | `newest` | 並び順。`newest` / `oldest` / `popular` / `random` |
+| `order` | `newest` | 並び順。`newest` / `oldest` / `popular` / `random` / `manual`（取得元の並びを維持。`video` 指定時に未指定なら記述順 = `manual` 扱い） |
 | `show` | `title,date` | 表示項目をカンマ区切りで指定。`title` / `date` / `duration` / `views` / `description` |
 | `excerpt_length` | `120` | `description` を表示する際の最大文字数。`0` で全文表示 |
 | `cache` | `3600` | 取得結果のキャッシュ秒数。`0` で無効化 |

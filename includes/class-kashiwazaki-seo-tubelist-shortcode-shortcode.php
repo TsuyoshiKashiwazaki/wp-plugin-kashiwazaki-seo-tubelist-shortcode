@@ -34,10 +34,14 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
         $default_mode     = isset( $settings['default_mode'] ) ? $settings['default_mode'] : 'grid';
         $default_per_page = isset( $settings['default_per_page'] ) ? (int) $settings['default_per_page'] : 12;
 
+        // video 指定時の count / order 既定値切替に「属性が明示されたか」が必要なため、マージ前の生属性を保持
+        $raw_atts = is_array( $atts ) ? $atts : array();
+
         $atts = shortcode_atts( array(
             'channel'        => '',
             'playlist'       => '',
             'handle'         => '',
+            'video'          => '',
             'count'          => 12,
             'cols'           => 3,
             'order'          => 'newest',
@@ -55,9 +59,10 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
         $channel        = sanitize_text_field( $atts['channel'] );
         $playlist       = sanitize_text_field( $atts['playlist'] );
         $handle         = sanitize_text_field( $atts['handle'] );
+        $video          = sanitize_text_field( $atts['video'] );
         $count          = max( 1, min( 200, (int) $atts['count'] ) );
         $cols           = max( 1, min( 8, (int) $atts['cols'] ) );
-        $order          = in_array( $atts['order'], array( 'newest', 'oldest', 'popular', 'random' ), true ) ? $atts['order'] : 'newest';
+        $order          = in_array( $atts['order'], array( 'newest', 'oldest', 'popular', 'random', 'manual' ), true ) ? $atts['order'] : 'newest';
         $show           = $this->parse_show_field( $atts['show'] );
         $cache          = max( 0, (int) $atts['cache'] );
         $excerpt_length = max( 0, (int) $atts['excerpt_length'] );
@@ -68,7 +73,32 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
         $date_format    = sanitize_text_field( $atts['date_format'] );
         $jsonld_enable  = in_array( strtolower( $atts['jsonld'] ), array( 'yes', '1', 'true' ), true );
 
-        // B16: ID 形式の妥当性チェック
+        // F2: 取得元の優先順位は video > playlist > handle > channel。
+        // video が指定された場合は他取得元を無視するため、それらの形式チェックも行わない
+        // （ドキュメントの「優先順で解決」と実挙動を一致させ、video + 不正な channel 等の
+        //  同時指定で channel エラーが先に出る不整合を防ぐ）。
+        $video_ids = array();
+        if ( ! empty( $video ) ) {
+            $video_ids = $this->parse_video_ids( $video );
+            if ( is_wp_error( $video_ids ) ) {
+                return $this->error_message( $video_ids->get_error_message() );
+            }
+            // video 優先のため他取得元は無視
+            $channel  = '';
+            $playlist = '';
+            $handle   = '';
+
+            // count 未指定なら指定動画を全件表示、order 未指定なら記述順を維持
+            if ( ! array_key_exists( 'count', $raw_atts ) ) {
+                $count    = count( $video_ids );
+                $per_page = max( 1, min( $count, (int) $atts['per_page'] ) );
+            }
+            if ( ! array_key_exists( 'order', $raw_atts ) ) {
+                $order = 'manual';
+            }
+        }
+
+        // B16: ID 形式の妥当性チェック（video 未指定時のみ。video 指定時は上で各値を空にしている）
         if ( ! empty( $channel ) && ! preg_match( '/^UC[A-Za-z0-9_-]{20,30}$/', $channel ) ) {
             return $this->error_message( __( 'チャンネルIDの形式が不正です。UC で始まる識別子を指定してください。', 'kashiwazaki-seo-tubelist-shortcode' ) );
         }
@@ -82,8 +112,8 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
             }
         }
 
-        if ( empty( $channel ) && empty( $playlist ) && empty( $handle ) ) {
-            return $this->error_message( __( 'channel / playlist / handle のいずれかを指定してください。', 'kashiwazaki-seo-tubelist-shortcode' ) );
+        if ( empty( $channel ) && empty( $playlist ) && empty( $handle ) && empty( $video_ids ) ) {
+            return $this->error_message( __( 'channel / playlist / handle / video のいずれかを指定してください。', 'kashiwazaki-seo-tubelist-shortcode' ) );
         }
 
         $api_key = isset( $settings['api_key'] ) ? trim( $settings['api_key'] ) : '';
@@ -95,6 +125,7 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
             'channel'  => $channel,
             'playlist' => $playlist,
             'handle'   => $handle,
+            'video'    => implode( ',', $video_ids ),
             'count'    => $count,
             'order'    => $order,
         ) ) );
@@ -105,7 +136,7 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
         }
 
         if ( false === $videos ) {
-            $videos = $this->fetch_videos( $api_key, $channel, $playlist, $handle, $count, $order );
+            $videos = $this->fetch_videos( $api_key, $channel, $playlist, $handle, $video_ids, $count, $order );
             if ( is_wp_error( $videos ) ) {
                 return $this->error_message( $videos->get_error_message() );
             }
@@ -143,10 +174,22 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
     }
 
     /**
-     * 動画取得（チャンネル / プレイリスト / ハンドル）
+     * 動画取得（チャンネル / プレイリスト / ハンドル / 単発動画）
      */
-    private function fetch_videos( $api_key, $channel, $playlist, $handle, $count, $order ) {
+    private function fetch_videos( $api_key, $channel, $playlist, $handle, $video_ids, $count, $order ) {
         $api = new Kashiwazaki_SEO_TubeList_Shortcode_Api( $api_key );
+
+        // 単発動画指定はプレイリスト解決をスキップして直接詳細を取得
+        if ( ! empty( $video_ids ) ) {
+            $videos = $api->get_videos_details( $video_ids );
+            if ( is_wp_error( $videos ) ) {
+                return $videos;
+            }
+            // videos.list の返却順は保証されないため、属性の記述順に並べ直す
+            $videos = $this->reorder_by_ids( $videos, $video_ids );
+            $videos = $this->sort_videos( $videos, $order );
+            return array_slice( $videos, 0, $count );
+        }
 
         if ( ! empty( $playlist ) ) {
             $playlist_id = $playlist;
@@ -211,6 +254,9 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
             case 'random':
                 shuffle( $videos );
                 break;
+            case 'manual':
+                // 取得元の並び順（video は記述順、playlist は登録順）を維持
+                break;
             case 'newest':
             default:
                 usort( $videos, function( $a, $b ) {
@@ -232,6 +278,103 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
             $parts = array( 'title', 'date' );
         }
         return $parts;
+    }
+
+    /**
+     * video 属性（動画ID または URL のカンマ区切り）を動画ID配列へ変換
+     *
+     * @param string $raw video 属性の値
+     * @return array|WP_Error 動画IDの配列（記述順・重複除去・最大200件）
+     */
+    private function parse_video_ids( $raw ) {
+        // エディタ経由で & が &amp; / &#038; にエスケープされた URL に対応
+        $raw   = wp_specialchars_decode( $raw, ENT_QUOTES );
+        $parts = array_filter( array_map( 'trim', explode( ',', $raw ) ) );
+        $ids   = array();
+
+        foreach ( $parts as $part ) {
+            $id = $this->extract_video_id( $part );
+            if ( '' === $id ) {
+                return new WP_Error( 'kstls_invalid_video', sprintf(
+                    /* translators: %s: 不正な動画ID/URL */
+                    __( '動画IDまたは動画URLの形式が不正です: %s', 'kashiwazaki-seo-tubelist-shortcode' ),
+                    $part
+                ) );
+            }
+            $ids[] = $id;
+        }
+
+        $ids = array_values( array_unique( $ids ) );
+        return array_slice( $ids, 0, 200 );
+    }
+
+    /**
+     * 動画ID（11文字）または YouTube URL から動画IDを抽出
+     *
+     * 対応URL: watch?v= / youtu.be/ / shorts/ / embed/ / live/
+     *
+     * @return string 動画ID。抽出できなければ空文字
+     */
+    private function extract_video_id( $value ) {
+        if ( preg_match( '/^[A-Za-z0-9_-]{11}$/', $value ) ) {
+            return $value;
+        }
+        if ( preg_match( '#^https?://#i', $value ) ) {
+            // F5: ホストが YouTube 系のときのみ URL から抽出する（channel/playlist/handle と
+            // 同様に取得元を厳格に検証し、非 YouTube ドメインから ID を拾わないようにする）。
+            $host = wp_parse_url( $value, PHP_URL_HOST );
+            if ( ! $this->is_youtube_host( $host ) ) {
+                return '';
+            }
+            if ( preg_match( '#youtu\.be/([A-Za-z0-9_-]{11})(?:[?&/]|$)#', $value, $m ) ) {
+                return $m[1];
+            }
+            if ( preg_match( '#[?&]v=([A-Za-z0-9_-]{11})(?:[?&/]|$)#', $value, $m ) ) {
+                return $m[1];
+            }
+            if ( preg_match( '#/(?:shorts|embed|live)/([A-Za-z0-9_-]{11})(?:[?&/]|$)#', $value, $m ) ) {
+                return $m[1];
+            }
+        }
+        return '';
+    }
+
+    /**
+     * F5: ホスト名が YouTube 系（youtube.com / youtu.be とそのサブドメイン）か判定
+     *
+     * @param string|null $host wp_parse_url で取得したホスト名
+     * @return bool
+     */
+    private function is_youtube_host( $host ) {
+        if ( empty( $host ) ) {
+            return false;
+        }
+        $host = strtolower( $host );
+        foreach ( array( 'youtube.com', 'youtu.be' ) as $domain ) {
+            if ( $host === $domain || substr( $host, - ( strlen( $domain ) + 1 ) ) === '.' . $domain ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 取得結果を指定IDの順に並べ直す（非公開等で取得できなかったIDは除外）
+     */
+    private function reorder_by_ids( $videos, $video_ids ) {
+        $by_id = array();
+        foreach ( $videos as $video ) {
+            if ( ! empty( $video['id'] ) ) {
+                $by_id[ $video['id'] ] = $video;
+            }
+        }
+        $ordered = array();
+        foreach ( $video_ids as $id ) {
+            if ( isset( $by_id[ $id ] ) ) {
+                $ordered[] = $by_id[ $id ];
+            }
+        }
+        return $ordered;
     }
 
     /**
@@ -524,7 +667,9 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
                 'item'     => $entry,
             );
         }
-        return '<script type="application/ld+json">' . wp_json_encode( $list, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>';
+        // F1: JSON_UNESCAPED_SLASHES を付けない（既定の `<\/script>` エスケープを維持し、
+        // 動画説明文中の </script> による script コンテキスト突破＝stored XSS を防ぐ）。
+        return '<script type="application/ld+json">' . wp_json_encode( $list, JSON_UNESCAPED_UNICODE ) . '</script>';
     }
 
     /**

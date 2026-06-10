@@ -11,7 +11,7 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">TubeList Shortcode</h2>
-            <span class="version">v1.0.0</span>
+            <span class="version">v1.0.1</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
@@ -27,12 +27,12 @@
 
     <main class="content">
         <h1>ショートコード <code>[ks_tubelist]</code></h1>
-        <p class="lead">本プラグインの中核となるショートコードです。15 種類の属性で取得元・件数・表示モード・並び順・装飾を細かく制御できます。</p>
+        <p class="lead">本プラグインの中核となるショートコードです。16 種類の属性で取得元・件数・表示モード・並び順・装飾を細かく制御できます。</p>
 
         <section>
             <h2>基本構文</h2>
-            <pre><code>[ks_tubelist <em>必須属性 (channel | playlist | handle)</em> <em>オプション属性</em>]</code></pre>
-            <p>取得元として <code>channel</code> / <code>playlist</code> / <code>handle</code> のいずれか 1 つを必ず指定します。複数同時指定時は <code>playlist</code> &gt; <code>handle</code> &gt; <code>channel</code> の優先順で解決します。</p>
+            <pre><code>[ks_tubelist <em>必須属性 (channel | playlist | handle | video)</em> <em>オプション属性</em>]</code></pre>
+            <p>取得元として <code>channel</code> / <code>playlist</code> / <code>handle</code> / <code>video</code> のいずれか 1 つを必ず指定します。複数同時指定時は <code>video</code> &gt; <code>playlist</code> &gt; <code>handle</code> &gt; <code>channel</code> の優先順で解決します。</p>
         </section>
 
         <section>
@@ -62,10 +62,17 @@
             <pre><code>[ks_tubelist channel="UCxxxx" count="60" cols="3"
              mode="paginate" per_page="12"
              heading_level="4" date_format="Y/m/d" jsonld="yes"]</code></pre>
+
+            <h3>7. 単発動画・動画URLを指定して表示</h3>
+            <pre><code>[ks_tubelist video="dQw4w9WgXcQ" cols="1"]
+
+[ks_tubelist video="dQw4w9WgXcQ, https://youtu.be/xxxxxxxxxxx,
+                    https://www.youtube.com/watch?v=yyyyyyyyyyy" cols="3"]</code></pre>
+            <p>動画 ID (11 文字) または動画 URL (<code>watch?v=</code> / <code>youtu.be</code> / <code>shorts</code> / <code>embed</code> / <code>live</code> 形式) をカンマ区切りで複数指定できます。<code>count</code> 未指定なら指定した動画を全件表示し、<code>order</code> 未指定なら記述順のまま表示します。</p>
         </section>
 
         <section>
-            <h2>属性リファレンス (全 15 属性)</h2>
+            <h2>属性リファレンス (全 16 属性)</h2>
             <h3>取得元 (どれか 1 つ必須)</h3>
             <table>
                 <thead>
@@ -90,6 +97,12 @@
                         <td><code>@[A-Za-z0-9._-]{3,30}</code></td>
                         <td>@ ハンドル (例: <code>@MyChannel</code>)。内部で API がチャンネル ID に解決します。</td>
                     </tr>
+                    <tr>
+                        <td><code>video</code></td>
+                        <td>―</td>
+                        <td>動画 ID (11 文字) または動画 URL</td>
+                        <td>カンマ区切りで複数指定可 (最大 200 件、重複は自動除去)。URL は <code>watch?v=</code> / <code>youtu.be</code> / <code>shorts</code> / <code>embed</code> / <code>live</code> 形式に対応。<code>count</code> 未指定なら全件表示、<code>order</code> 未指定なら記述順。</td>
+                    </tr>
                 </tbody>
             </table>
 
@@ -108,8 +121,8 @@
                     <tr>
                         <td><code>order</code></td>
                         <td>newest</td>
-                        <td>newest / oldest / popular / random</td>
-                        <td>並び順。popular / random は count×3 を取得母数にしてから上位/抽選で count 件にします。</td>
+                        <td>newest / oldest / popular / random / manual</td>
+                        <td>並び順。popular / random は count×3 を取得母数にしてから上位/抽選で count 件にします。manual は取得元の並び (video は記述順、playlist は登録順) を維持します。</td>
                     </tr>
                     <tr>
                         <td><code>cache</code></td>
@@ -213,7 +226,7 @@
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
-            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.0</p>
+            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.1</p>
         </footer>
     </main>
 

@@ -3,7 +3,7 @@ Contributors: tsuyoshikashiwazaki
 Tags: youtube, shortcode, video, playlist, channel
 Requires at least: 5.0
 Tested up to: 6.7
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 Requires PHP: 7.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -17,10 +17,11 @@ Kashiwazaki SEO TubeList Shortcode は、YouTube Data API v3 を利用して、�
 = 主な機能 =
 
 * ショートコード `[ks_tubelist]` による動画一覧の表示
-* チャンネルID または プレイリストID 指定に対応
+* チャンネルID / プレイリストID / @ハンドル / 単発動画（動画ID・URL）指定に対応
+* 動画ID・動画URL はカンマ区切りで複数指定可（watch / youtu.be / shorts / embed / live 形式）
 * 表示モード: グリッド / ページネーション / もっと見る / カルーセル
 * 表示件数 / 列数 / 並び順 / 表示項目をショートコード属性で制御
-* 並び順は新しい順 / 古い順 / 人気順（視聴回数）から選択
+* 並び順は新しい順 / 古い順 / 人気順（視聴回数）/ ランダム / 取得元の並び順（manual）から選択
 * 表示項目はタイトル / 公開日 / 再生時間 / 視聴回数 / 概要（説明文）から選択
 * 管理画面でデフォルト表示モード／ページサイズを保存可能
 * レスポンシブ対応のグリッドレイアウト
@@ -34,6 +35,8 @@ Kashiwazaki SEO TubeList Shortcode は、YouTube Data API v3 を利用して、�
 `[ks_tubelist playlist="PLxxxx" count="12" cols="3" order="newest" show="title,date"]`
 
 `[ks_tubelist channel="UCxxxx" count="8" cols="4" order="popular" show="title,date,duration"]`
+
+`[ks_tubelist video="dQw4w9WgXcQ, https://youtu.be/xxxxxxxxxxx" cols="2"]`
 
 == Installation ==
 
@@ -52,6 +55,10 @@ Google Cloud Console でプロジェクトを作成し、「YouTube Data API v3�
 設定変更後はキャッシュをクリアしてください。設定ページの「キャッシュをすべてクリア」ボタンから一括削除できます。
 
 == Changelog ==
+
+= 1.0.1 =
+* 単発動画指定に対応（`video` 属性に動画ID・動画URLをカンマ区切りで複数指定可）
+* 並び順 `manual`（取得元の並び順を維持）を追加
 
 = 1.0.0 =
 * 初回リリース

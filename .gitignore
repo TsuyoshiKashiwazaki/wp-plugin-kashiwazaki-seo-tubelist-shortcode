@@ -9,6 +9,7 @@ CLAUDE.md
 # === 開発作業の一時ファイル ===
 .playwright-mcp/
 .tmp/
+.3ai-work/
 /-f
 /-t
 /-t.progress
