@@ -11,7 +11,7 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">TubeList Shortcode</h2>
-            <span class="version">v1.0.1</span>
+            <span class="version">v1.0.2</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
@@ -103,7 +103,7 @@
 
             <h3>8. CDN (Cloudflare 等) で古い CSS / JS が返る</h3>
             <p><strong>原因:</strong> CDN 側で長期キャッシュされている。</p>
-            <p>本プラグインは <code>filemtime()</code> を使った自動 cache busting に対応しています (URL に <code>?ver=1.0.1.&lt;数値&gt;</code> が付く)。プラグインのファイルを更新すると <code>filemtime()</code> が変わり、CDN は新しい URL として再取得します。</p>
+            <p>本プラグインは <code>filemtime()</code> を使った自動 cache busting に対応しています (URL に <code>?ver=1.0.2.&lt;数値&gt;</code> が付く)。プラグインのファイルを更新すると <code>filemtime()</code> が変わり、CDN は新しい URL として再取得します。</p>
             <p>それでも更新されない場合は、CDN 側で手動 purge してください。</p>
 
             <h3>9. ハンドル (@xxx) を指定しても動画が出ない</h3>
@@ -111,6 +111,13 @@
             <ul>
                 <li>YouTube でハンドル URL (<code>https://www.youtube.com/@xxx</code>) にアクセスして実在を確認</li>
                 <li>ハンドルが存在する場合でも、Google が <code>forHandle</code> API パラメータでまだ解決していないケースがあります。確実な方法はチャンネルページから UC... ID を取得して <code>channel="UC..."</code> で指定する方法です</li>
+            </ul>
+
+            <h3>10. ショートと普通の動画が混ざって表示される</h3>
+            <p><strong>原因:</strong> 何も指定しないと、チャンネルやプレイリストにある動画を、ショートも普通の動画も区別せずに表示します。</p>
+            <ul>
+                <li>普通の動画だけにするには <code>type="video"</code>、ショートだけにするには <code>type="shorts"</code> をショートコードに書き足します (例: <code>[ks_tubelist channel="UCxxxx" count="12" type="video"]</code>)</li>
+                <li>書き足した直後に表示が変わらない場合は、ブラウザやページのキャッシュを確認してください (ショートコードの属性が変わると、プラグインの取得結果のキャッシュは別に作り直されます)</li>
             </ul>
         </section>
 
@@ -137,7 +144,7 @@
                 <li><strong>ライセンス:</strong> GPL v2 or later</li>
                 <li><strong>Text Domain:</strong> <code>kashiwazaki-seo-tubelist-shortcode</code></li>
                 <li><strong>オプションキー:</strong> <code>kashiwazaki_seo_tubelist_shortcode_settings</code> (wp_options)</li>
-                <li><strong>transient プレフィックス:</strong> <code>kstls_cache_</code></li>
+                <li><strong>transient プレフィックス:</strong> <code>kstls_cache_</code> (値は JSON 文字列で保存。データベースの文字コードが utf8 でも絵文字を含む一覧を保存できる)</li>
                 <li><strong>使用 YouTube API エンドポイント:</strong> <code>/channels</code> / <code>/playlistItems</code> / <code>/videos</code> / <code>/i18nLanguages</code> (テスト用)</li>
                 <li><strong>nonce:</strong> キャッシュクリア用 + API キー テスト用 の 2 種類</li>
                 <li><strong>権限:</strong> 設定変更は <code>manage_options</code>、エラー表示は <code>edit_posts</code></li>
@@ -174,7 +181,7 @@
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
-            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.1</p>
+            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.2</p>
         </footer>
     </main>
 

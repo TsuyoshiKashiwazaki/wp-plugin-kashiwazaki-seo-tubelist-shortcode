@@ -3,7 +3,7 @@ Contributors: tsuyoshikashiwazaki
 Tags: youtube, shortcode, video, playlist, channel
 Requires at least: 5.0
 Tested up to: 6.7
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 Requires PHP: 7.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -19,6 +19,7 @@ Kashiwazaki SEO TubeList Shortcode は、YouTube Data API v3 を利用して、�
 * ショートコード `[ks_tubelist]` による動画一覧の表示
 * チャンネルID / プレイリストID / @ハンドル / 単発動画（動画ID・URL）指定に対応
 * 動画ID・動画URL はカンマ区切りで複数指定可（watch / youtu.be / shorts / embed / live 形式）
+* 表示する動画の種類を選択可能（ショートを除いた普通の動画だけ / ショートだけ / 両方）
 * 表示モード: グリッド / ページネーション / もっと見る / カルーセル
 * 表示件数 / 列数 / 並び順 / 表示項目をショートコード属性で制御
 * 並び順は新しい順 / 古い順 / 人気順（視聴回数）/ ランダム / 取得元の並び順（manual）から選択
@@ -38,6 +39,8 @@ Kashiwazaki SEO TubeList Shortcode は、YouTube Data API v3 を利用して、�
 
 `[ks_tubelist video="dQw4w9WgXcQ, https://youtu.be/xxxxxxxxxxx" cols="2"]`
 
+`[ks_tubelist channel="UCxxxx" count="12" cols="3" type="video"]`
+
 == Installation ==
 
 1. プラグインフォルダを `/wp-content/plugins/` にアップロード
@@ -55,6 +58,10 @@ Google Cloud Console でプロジェクトを作成し、「YouTube Data API v3�
 設定変更後はキャッシュをクリアしてください。設定ページの「キャッシュをすべてクリア」ボタンから一括削除できます。
 
 == Changelog ==
+
+= 1.0.2 =
+* 表示する動画の種類を選ぶ `type` 属性を追加（`video` でショート以外の動画だけ、`shorts` でショートだけ）
+* データベースの文字コードが utf8 のとき、絵文字を含む動画の一覧がキャッシュされず、表示のたびに API を呼んでいた不具合を修正
 
 = 1.0.1 =
 * 単発動画指定に対応（`video` 属性に動画ID・動画URLをカンマ区切りで複数指定可）

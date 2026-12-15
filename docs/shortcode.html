@@ -11,7 +11,7 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">TubeList Shortcode</h2>
-            <span class="version">v1.0.1</span>
+            <span class="version">v1.0.2</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
@@ -69,10 +69,16 @@
 [ks_tubelist video="dQw4w9WgXcQ, https://youtu.be/xxxxxxxxxxx,
                     https://www.youtube.com/watch?v=yyyyyyyyyyy" cols="3"]</code></pre>
             <p>動画 ID (11 文字) または動画 URL (<code>watch?v=</code> / <code>youtu.be</code> / <code>shorts</code> / <code>embed</code> / <code>live</code> 形式) をカンマ区切りで複数指定できます。<code>count</code> 未指定なら指定した動画を全件表示し、<code>order</code> 未指定なら記述順のまま表示します。</p>
+
+            <h3>8. ショートを除く / ショートだけを表示</h3>
+            <pre><code>[ks_tubelist channel="UCxxxx" count="12" cols="3" type="video"]
+
+[ks_tubelist channel="UCxxxx" count="12" cols="4" type="shorts"]</code></pre>
+            <p><code>type="video"</code> でショート以外の動画だけ、<code>type="shorts"</code> でショートだけを表示します。何も書かなければ、これまでどおり両方を表示します。</p>
         </section>
 
         <section>
-            <h2>属性リファレンス (全 16 属性)</h2>
+            <h2>属性リファレンス (全 17 属性)</h2>
             <h3>取得元 (どれか 1 つ必須)</h3>
             <table>
                 <thead>
@@ -116,7 +122,13 @@
                         <td><code>count</code></td>
                         <td>12</td>
                         <td>1〜200</td>
-                        <td>取得する動画の最大件数。</td>
+                        <td>取得する動画の最大件数。<code>type</code> で絞り込むときは、絞り込んだあとの件数です。</td>
+                    </tr>
+                    <tr>
+                        <td><code>type</code></td>
+                        <td>all</td>
+                        <td>all / video / shorts</td>
+                        <td>表示する動画の種類。<code>all</code> は両方、<code>video</code> はショート以外の動画だけ、<code>shorts</code> はショートだけ。正方形か縦長で 3 分以内 (2024 年 10 月 15 日より前に公開された動画は 1 分以内) の動画をショートとみなします。</td>
                     </tr>
                     <tr>
                         <td><code>order</code></td>
@@ -212,6 +224,12 @@
                 <p><strong>popular / random は API 取得量が増えます。</strong> 並び替えのために <code>count×3</code> を取得するため、無料枠の消費が大きくなります。cache を長めに設定するか、十分な件数を取得する設計に変えてください。</p>
             </div>
             <div class="callout callout-note">
+                <p><strong>ショートの見分け方。</strong> YouTube Data API にはショートかどうかを示す項目が無いため、YouTube ヘルプ「<a href="https://support.google.com/youtube/answer/15424877" target="_blank" rel="noopener">3 分間の YouTube ショートについて</a>」の分類 (正方形か縦長で 3 分以内。2024 年 10 月 15 日より前の動画は 1 分以内) に合わせて、動画の縦横比と長さで判定します。縦横比が分からない動画と、配信予定・配信中の動画はショートとみなしません。日付は YouTube の公開日で判定します。公式アーティスト チャンネルは 3 分のショートの扱いが 2025 年 12 月 8 日からのため、それより前に公開された 1〜3 分の縦長の動画は、YouTube 上の分類と食い違うことがあります。</p>
+            </div>
+            <div class="callout callout-warning">
+                <p><strong>type で絞り込むと API 取得量が増えることがあります。</strong> 絞り込んだあとに count 件そろうまで、新しい方から 50 件ずつ読み進めます (50 件ごとに 2 ユニット、最大 200 件まで)。200 件の中に count 件見つからなければ、見つかった分だけを表示します。</p>
+            </div>
+            <div class="callout callout-note">
                 <p><strong>per_page は count を超えません。</strong> <code>count="6" per_page="12"</code> と指定しても、内部で <code>per_page = min(count, per_page) = 6</code> として扱われます。</p>
             </div>
             <div class="callout callout-tip">
@@ -226,7 +244,7 @@
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
-            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.1</p>
+            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.2</p>
         </footer>
     </main>
 

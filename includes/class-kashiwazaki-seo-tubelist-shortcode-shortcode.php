@@ -45,6 +45,7 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
             'count'          => 12,
             'cols'           => 3,
             'order'          => 'newest',
+            'type'           => 'all',
             'show'           => 'title,date',
             'cache'          => 3600,
             'excerpt_length' => 120,
@@ -63,6 +64,7 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
         $count          = max( 1, min( 200, (int) $atts['count'] ) );
         $cols           = max( 1, min( 8, (int) $atts['cols'] ) );
         $order          = in_array( $atts['order'], array( 'newest', 'oldest', 'popular', 'random', 'manual' ), true ) ? $atts['order'] : 'newest';
+        $type           = $this->parse_type( $atts['type'] );
         $show           = $this->parse_show_field( $atts['show'] );
         $cache          = max( 0, (int) $atts['cache'] );
         $excerpt_length = max( 0, (int) $atts['excerpt_length'] );
@@ -128,20 +130,21 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
             'video'    => implode( ',', $video_ids ),
             'count'    => $count,
             'order'    => $order,
+            'type'     => $type,
         ) ) );
 
         $videos = false;
         if ( $cache > 0 ) {
-            $videos = get_transient( $cache_key );
+            $videos = $this->read_cache( $cache_key );
         }
 
         if ( false === $videos ) {
-            $videos = $this->fetch_videos( $api_key, $channel, $playlist, $handle, $video_ids, $count, $order );
+            $videos = $this->fetch_videos( $api_key, $channel, $playlist, $handle, $video_ids, $count, $order, $type );
             if ( is_wp_error( $videos ) ) {
                 return $this->error_message( $videos->get_error_message() );
             }
             if ( $cache > 0 ) {
-                set_transient( $cache_key, $videos, $cache );
+                $this->write_cache( $cache_key, $videos, $cache );
             }
         }
 
@@ -174,9 +177,37 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
     }
 
     /**
+     * キャッシュを読む（write_cache() は JSON 文字列で保存する）
+     *
+     * @return array|false 動画の配列。キャッシュが無ければ false
+     */
+    private function read_cache( $cache_key ) {
+        $cached = get_transient( $cache_key );
+        if ( is_string( $cached ) ) {
+            $decoded = json_decode( $cached, true );
+            return is_array( $decoded ) ? $decoded : false;
+        }
+        return is_array( $cached ) ? $cached : false;
+    }
+
+    /**
+     * キャッシュを書く
+     *
+     * 文字コードが utf8（3 バイト）のデータベースには絵文字などの 4 バイト文字を保存できず、
+     * 配列のまま set_transient() すると保存に失敗する（毎回 API を呼ぶことになる）。
+     * JSON にすると 4 バイト文字は \uXXXX の形の ASCII 文字になるため、どの文字コードでも保存できる。
+     */
+    private function write_cache( $cache_key, $videos, $cache ) {
+        $json = wp_json_encode( $videos );
+        if ( false !== $json ) {
+            set_transient( $cache_key, $json, $cache );
+        }
+    }
+
+    /**
      * 動画取得（チャンネル / プレイリスト / ハンドル / 単発動画）
      */
-    private function fetch_videos( $api_key, $channel, $playlist, $handle, $video_ids, $count, $order ) {
+    private function fetch_videos( $api_key, $channel, $playlist, $handle, $video_ids, $count, $order, $type = 'all' ) {
         $api = new Kashiwazaki_SEO_TubeList_Shortcode_Api( $api_key );
 
         // 単発動画指定はプレイリスト解決をスキップして直接詳細を取得
@@ -187,6 +218,7 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
             }
             // videos.list の返却順は保証されないため、属性の記述順に並べ直す
             $videos = $this->reorder_by_ids( $videos, $video_ids );
+            $videos = $this->filter_by_type( $videos, $type );
             $videos = $this->sort_videos( $videos, $order );
             return array_slice( $videos, 0, $count );
         }
@@ -207,6 +239,20 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
             if ( is_wp_error( $playlist_id ) ) {
                 return $playlist_id;
             }
+        }
+
+        // 種類（type）で絞るときは、絞ったあとに必要な件数がそろうまで先頭から読み進める
+        // （読むのは先頭から 200 件まで。人気順・ランダムは count×3 件を母数にする）
+        if ( 'all' !== $type ) {
+            $need   = ( in_array( $order, array( 'popular', 'random' ), true ) )
+                ? min( 200, max( $count * 3, $count ) )
+                : $count;
+            $videos = $api->collect_playlist_videos( $playlist_id, $need, $type, 200 );
+            if ( is_wp_error( $videos ) ) {
+                return $videos;
+            }
+            $videos = $this->sort_videos( $videos, $order );
+            return array_slice( $videos, 0, $count );
         }
 
         // 人気順・ランダムは取得母数を増やす
@@ -265,6 +311,38 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
                 break;
         }
         return $videos;
+    }
+
+    /**
+     * type 属性（表示する動画の種類）を正規化
+     *
+     * @return string 'all'（両方）/ 'video'（ショート以外の動画だけ）/ 'shorts'（ショートだけ）
+     */
+    private function parse_type( $type ) {
+        $type = strtolower( trim( (string) $type ) );
+        if ( in_array( $type, array( 'video', 'videos' ), true ) ) {
+            return 'video';
+        }
+        if ( in_array( $type, array( 'shorts', 'short' ), true ) ) {
+            return 'shorts';
+        }
+        return 'all';
+    }
+
+    /**
+     * 種類（type）に合う動画だけを残す
+     */
+    private function filter_by_type( $videos, $type ) {
+        if ( 'all' === $type ) {
+            return $videos;
+        }
+        $filtered = array();
+        foreach ( $videos as $video ) {
+            if ( Kashiwazaki_SEO_TubeList_Shortcode_Api::matches_type( $video, $type ) ) {
+                $filtered[] = $video;
+            }
+        }
+        return $filtered;
     }
 
     /**

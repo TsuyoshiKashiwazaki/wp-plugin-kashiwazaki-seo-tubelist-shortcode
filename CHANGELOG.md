@@ -4,6 +4,22 @@
 
 形式は [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) に準拠し、バージョニングは [Semantic Versioning](https://semver.org/lang/ja/) に従います。
 
+## [1.0.2] - 2026-12-15
+
+### Added
+
+- 表示する動画の種類を選ぶ属性 `type` を追加。`all`（両方・既定）/ `video`（ショート以外の動画だけ）/ `shorts`（ショートだけ）
+- ショートの判定: 正方形か縦長で 3 分以内（2024年10月15日より前に公開された動画は 1 分以内）。YouTube ヘルプ「3 分間の YouTube ショートについて」の分類に合わせ、YouTube Data API の `player.embedWidth` / `player.embedHeight`（縦横比）と `contentDetails.duration`（長さ）で判定
+- `type` で絞り込むときは、絞り込んだあとに `count` 件そろうまで、プレイリストの先頭から 50 件ずつ読み進める（最大 200 件）
+
+### Changed
+
+- 動画の詳細の取得（`videos.list`）で `player` パートも取得するように変更（クォータの消費は 1 回 1 ユニットのまま）
+
+### Fixed
+
+- データベースの文字コードが utf8（utf8mb3）のとき、題名や説明に絵文字などの 4 バイト文字を含む一覧のキャッシュが保存できず、表示のたびに YouTube Data API を呼んでいた不具合を修正（キャッシュを JSON 文字列で保存するように変更）
+
 ## [1.0.1] - 2026-06-10
 
 ### Added
@@ -75,5 +91,6 @@
 - `uninstall.php`: オプション + transient の完全削除（マルチサイト対応）
 - マニュアル `docs/` 一式（HTML 7 ページ + スクリーンショット 14 枚 + メインビジュアル + 図解 2 枚）
 
+[1.0.2]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-tubelist-shortcode/releases/tag/v1.0.2
 [1.0.1]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-tubelist-shortcode/releases/tag/v1.0.1
 [1.0.0]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-tubelist-shortcode/releases/tag/v1.0.0

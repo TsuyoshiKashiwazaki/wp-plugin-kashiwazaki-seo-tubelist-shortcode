@@ -368,6 +368,8 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Admin {
         <p><code>[ks_tubelist channel="UCxxxx" count="30" cols="4" mode="carousel" per_page="4"]</code></p>
         <p><code>[ks_tubelist channel="UCxxxx" count="50" cols="3" mode="loadmore" per_page="9"]</code></p>
         <p><code>[ks_tubelist channel="UCxxxx" count="12" cols="3" heading_level="4" date_format="Y/m/d" jsonld="yes"]</code></p>
+        <p><code>[ks_tubelist channel="UCxxxx" count="12" cols="3" type="video"]</code></p>
+        <p><code>[ks_tubelist channel="UCxxxx" count="12" cols="4" type="shorts"]</code></p>
 
         <h2><?php esc_html_e( '属性一覧', 'kashiwazaki-seo-tubelist-shortcode' ); ?></h2>
         <table class="widefat striped">
@@ -403,6 +405,11 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Admin {
                     <td><code>count</code></td>
                     <td>12</td>
                     <td><?php esc_html_e( '取得する動画数（1〜200）。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
+                </tr>
+                <tr>
+                    <td><code>type</code></td>
+                    <td>all</td>
+                    <td><?php esc_html_e( '表示する動画の種類。all（両方）/ video（ショート以外の動画だけ）/ shorts（ショートだけ）。正方形か縦長で 3 分以内（2024年10月15日より前の動画は 1 分以内）をショートとみなします。絞り込むときは新しい方から 200 件の中から count 件を探します。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
                 </tr>
                 <tr>
                     <td><code>mode</code></td>

@@ -1,9 +1,9 @@
 # Kashiwazaki SEO TubeList Shortcode
 
-![Version](https://img.shields.io/badge/version-1.0.1-blue.svg)
 ![WordPress](https://img.shields.io/badge/WordPress-5.0%2B-blue.svg)
-![PHP](https://img.shields.io/badge/PHP-7.2%2B-blue.svg)
-![License](https://img.shields.io/badge/license-GPL%20v2-blue.svg)
+![PHP](https://img.shields.io/badge/PHP-7.2%2B-purple.svg)
+![License](https://img.shields.io/badge/License-GPL--2.0--or--later-green.svg)
+![Version](https://img.shields.io/badge/version-1.0.2-blue.svg)
 
 YouTube のチャンネルID / プレイリストID / @ハンドルを指定して、固定ページや投稿内にレスポンシブな動画一覧をショートコード `[ks_tubelist]` で表示する WordPress プラグインです。YouTube Data API v3 を利用し、取得結果は WordPress の transient でキャッシュします。表示モード 4 種、JSON-LD 構造化データ、アクセシビリティ、ダークモード自動対応まで標準装備しています。
 
@@ -11,6 +11,7 @@ YouTube のチャンネルID / プレイリストID / @ハンドルを指定し�
 
 - ショートコード `[ks_tubelist]` による動画一覧の埋め込み
 - 取得元: チャンネルID (`UC...`) / プレイリストID (`PL/UU/FL/RD/OL/LL...`) / @ハンドル (`@MyChannel`) / 単発動画 (`video` 属性に動画ID・URL をカンマ区切りで複数指定可) に対応
+- 表示する動画の種類: ショートを除いた普通の動画だけ / ショートだけ / 両方（`type` 属性）
 - 表示モード: グリッド / ページネーション（数字ボタン）/ もっと見る / カルーセル（横スクロール）
 - 並び順: 新しい順 / 古い順 / 人気順（視聴回数）/ ランダム / 取得元の並び順を維持（`manual`）
 - 表示項目: タイトル / 公開日 / 再生時間 / 視聴回数 / 概要（説明文）
@@ -85,6 +86,17 @@ YouTube のチャンネルID / プレイリストID / @ハンドルを指定し�
              show="title,date,description" excerpt_length="160" jsonld="yes"]
 ```
 
+### ショートを除く / ショートだけを表示
+
+```
+[ks_tubelist channel="UCxxxx" count="12" cols="3" type="video"]
+[ks_tubelist channel="UCxxxx" count="12" cols="4" type="shorts"]
+```
+
+`type="video"` でショート以外の動画だけ、`type="shorts"` でショートだけを表示します。何も書かなければ、これまでどおり両方を表示します。
+
+正方形か縦長で 3 分以内（2024年10月15日より前に公開された動画は 1 分以内）の動画をショートとみなします。YouTube ヘルプ「[3 分間の YouTube ショートについて](https://support.google.com/youtube/answer/15424877)」の分類に合わせ、動画の縦横比と長さで判定しています。絞り込むときは、新しい方から 200 件の中から `count` 件を探します。
+
 ### 属性一覧
 
 | 属性 | 初期値 | 説明 |
@@ -94,8 +106,8 @@ YouTube のチャンネルID / プレイリストID / @ハンドルを指定し�
 | `handle` | ― | @ハンドル（例: `@MyChannel`）。内部で API がチャンネルIDに解決 |
 | `video` | ― | 動画ID（11文字）または動画URL。カンマ区切りで複数指定可（最大200件） |
 
-> 取得元（`channel` / `playlist` / `handle` / `video`）は通常いずれか 1 つを指定します。複数同時指定した場合は `video` > `playlist` > `handle` > `channel` の優先順で 1 つだけが採用されます。
-| `count` | `12` | 取得する動画件数（1〜200）。`video` 指定時に未指定なら指定した動画を全件表示 |
+| `count` | `12` | 取得する動画件数（1〜200）。`video` 指定時に未指定なら指定した動画を全件表示。`type` で絞り込むときは絞り込んだあとの件数 |
+| `type` | `all` | 表示する動画の種類。`all`（両方）/ `video`（ショート以外の動画だけ）/ `shorts`（ショートだけ） |
 | `mode` | 管理画面の既定値 | 表示モード。`grid` / `paginate` / `loadmore` / `carousel` |
 | `per_page` | 管理画面の既定値 | 1ページ（1スクリーン）に表示する件数 |
 | `cols` | `3` | グリッドの列数（1〜8）。画面幅に応じて自動で減少 |
@@ -107,6 +119,8 @@ YouTube のチャンネルID / プレイリストID / @ハンドルを指定し�
 | `title_lines` | `2` | タイトルの行数クランプ（1〜6） |
 | `date_format` | WP 設定値 | PHP 日付フォーマット文字列（例: `Y/m/d`） |
 | `jsonld` | `no` | `yes` で `ItemList` + `VideoObject` の JSON-LD を出力（SEO 用） |
+
+> 取得元（`channel` / `playlist` / `handle` / `video`）は通常いずれか 1 つを指定します。複数同時指定した場合は `video` > `playlist` > `handle` > `channel` の優先順で 1 つだけが採用されます。
 
 ## CSS カスタマイズ
 
