@@ -3,7 +3,7 @@ Contributors: tsuyoshikashiwazaki
 Tags: youtube, shortcode, video, playlist, channel
 Requires at least: 5.0
 Tested up to: 6.7
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 Requires PHP: 7.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -20,9 +20,10 @@ Kashiwazaki SEO TubeList Shortcode は、YouTube Data API v3 を利用して、�
 * チャンネルID / プレイリストID / @ハンドル / 単発動画（動画ID・URL）指定に対応
 * 動画ID・動画URL はカンマ区切りで複数指定可（watch / youtu.be / shorts / embed / live 形式）
 * 表示する動画の種類を選択可能（ショートを除いた普通の動画だけ / ショートだけ / 両方）
+* ショートの動画には、サムネイルの左上に「ショート」の目印を自動で表示
 * 表示モード: グリッド / ページネーション / もっと見る / カルーセル
 * 表示件数 / 列数 / 並び順 / 表示項目をショートコード属性で制御
-* 並び順は新しい順 / 古い順 / 人気順（視聴回数）/ ランダム / 取得元の並び順（manual）から選択
+* 並び順は新しい順 / 古い順 / 人気順（視聴回数）/ いいね数順 / コメント数順 / ランダム / 取得元の並び順（manual）から選択
 * 表示項目はタイトル / 公開日 / 再生時間 / 視聴回数 / 概要（説明文）から選択
 * 管理画面でデフォルト表示モード／ページサイズを保存可能
 * レスポンシブ対応のグリッドレイアウト
@@ -58,6 +59,13 @@ Google Cloud Console でプロジェクトを作成し、「YouTube Data API v3�
 設定変更後はキャッシュをクリアしてください。設定ページの「キャッシュをすべてクリア」ボタンから一括削除できます。
 
 == Changelog ==
+
+= 1.0.3 =
+* 並び順に、いいね数の多い順（`order="likes"`）とコメント数の多い順（`order="comments"`）を追加
+* ショートの動画のサムネイルの左上に「ショート」の目印を表示
+* YouTube Data API が動画の詳細を要求と違う順で返すと、プレイリストの並びが崩れることがあったのを修正
+* ショートコードを囲む要素に `kstls-no-dark` クラスを付けても、ダークモードの配色が無効にならなかったのを修正
+* ページネーションのページ数が 8 以上のとき、ページを進めても数字ボタンが変わらず、表示中のページの印が消えていたのを修正
 
 = 1.0.2 =
 * 表示する動画の種類を選ぶ `type` 属性を追加（`video` でショート以外の動画だけ、`shorts` でショートだけ）

@@ -13,6 +13,21 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
 
     const SHORTCODE_TAG = 'ks_tubelist';
 
+    /**
+     * order 属性に指定できる値
+     */
+    const ORDERS = array( 'newest', 'oldest', 'popular', 'likes', 'comments', 'random', 'manual' );
+
+    /**
+     * 表示件数より多く（count×3 件）取得した中から選ぶ並び順
+     */
+    const WIDE_POOL_ORDERS = array( 'popular', 'likes', 'comments', 'random' );
+
+    /**
+     * 数の多い順に並べ、同じ動画を 1 回だけ出す並び順
+     */
+    const COUNT_ORDERS = array( 'likes', 'comments' );
+
     private static $instance = null;
 
     public static function get_instance() {
@@ -63,7 +78,7 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
         $video          = sanitize_text_field( $atts['video'] );
         $count          = max( 1, min( 200, (int) $atts['count'] ) );
         $cols           = max( 1, min( 8, (int) $atts['cols'] ) );
-        $order          = in_array( $atts['order'], array( 'newest', 'oldest', 'popular', 'random', 'manual' ), true ) ? $atts['order'] : 'newest';
+        $order          = in_array( $atts['order'], self::ORDERS, true ) ? $atts['order'] : 'newest';
         $type           = $this->parse_type( $atts['type'] );
         $show           = $this->parse_show_field( $atts['show'] );
         $cache          = max( 0, (int) $atts['cache'] );
@@ -131,6 +146,8 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
             'count'    => $count,
             'order'    => $order,
             'type'     => $type,
+            // 取得や並べ方が変わった更新のあとに、前のバージョンが作った結果を使わない
+            'version'  => KSTLS_VERSION,
         ) ) );
 
         $videos = false;
@@ -242,9 +259,10 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
         }
 
         // 種類（type）で絞るときは、絞ったあとに必要な件数がそろうまで先頭から読み進める
-        // （読むのは先頭から 200 件まで。人気順・ランダムは count×3 件を母数にする）
-        if ( 'all' !== $type ) {
-            $need   = ( in_array( $order, array( 'popular', 'random' ), true ) )
+        // （読むのは先頭から 200 件まで。人気順・いいね数順・コメント数順・ランダムは count×3 件を母数にする）。
+        // いいね数順・コメント数順は、同じ動画が 2 回登録されたプレイリストでも 1 回だけ並べるため、種類によらずここを通す
+        if ( 'all' !== $type || in_array( $order, self::COUNT_ORDERS, true ) ) {
+            $need   = ( in_array( $order, self::WIDE_POOL_ORDERS, true ) )
                 ? min( 200, max( $count * 3, $count ) )
                 : $count;
             $videos = $api->collect_playlist_videos( $playlist_id, $need, $type, 200 );
@@ -256,7 +274,7 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
         }
 
         // 人気順・ランダムは取得母数を増やす
-        $fetch_count = ( in_array( $order, array( 'popular', 'random' ), true ) )
+        $fetch_count = ( in_array( $order, self::WIDE_POOL_ORDERS, true ) )
             ? min( 200, max( $count * 3, $count ) )
             : $count;
         $items = $api->get_playlist_video_ids( $playlist_id, $fetch_count );
@@ -273,6 +291,8 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
         if ( is_wp_error( $videos ) ) {
             return $videos;
         }
+        // videos.list の返却順は保証されないため、プレイリストの順に並べ直す
+        $videos = $this->reorder_by_ids( $videos, $video_ids );
 
         $videos = $this->sort_videos( $videos, $order );
 
@@ -297,11 +317,17 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
                     return ( $a['view_count'] < $b['view_count'] ) ? 1 : -1;
                 } );
                 break;
+            case 'likes':
+                $videos = $this->sort_by_count( $videos, 'like_count' );
+                break;
+            case 'comments':
+                $videos = $this->sort_by_count( $videos, 'comment_count' );
+                break;
             case 'random':
                 shuffle( $videos );
                 break;
             case 'manual':
-                // 取得元の並び順（video は記述順、playlist は登録順）を維持
+                // 取得元の並び順（video は記述順、playlist はプレイリストの並び順）を維持
                 break;
             case 'newest':
             default:
@@ -311,6 +337,34 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
                 break;
         }
         return $videos;
+    }
+
+    /**
+     * 数値の多い順に並べる（数値を取得できない動画は、0 件の動画より後ろに置く）
+     *
+     * 同じ数値の動画と、数値を取得できない動画どうしは、取得したときの並びのままにする
+     * （PHP 8.0 より前の usort() は同じ値の並びを保たないため、元の位置を比べる）。
+     *
+     * @param array  $videos 動画の配列
+     * @param string $key    'like_count' または 'comment_count'
+     * @return array
+     */
+    private function sort_by_count( $videos, $key ) {
+        $rows = array();
+        foreach ( array_values( $videos ) as $position => $video ) {
+            $rows[] = array(
+                'count'    => isset( $video[ $key ] ) ? (int) $video[ $key ] : -1,
+                'position' => $position,
+                'video'    => $video,
+            );
+        }
+        usort( $rows, function( $a, $b ) {
+            if ( $a['count'] !== $b['count'] ) {
+                return ( $a['count'] < $b['count'] ) ? 1 : -1;
+            }
+            return $a['position'] - $b['position'];
+        } );
+        return array_column( $rows, 'video' );
     }
 
     /**
@@ -625,9 +679,16 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
                 $priority_attr
             );
         }
+        $labels = '';
         if ( in_array( 'duration', $show, true ) && ! empty( $video['duration'] ) ) {
-            $html .= '<span class="kstls-duration">' . esc_html( $video['duration'] ) . '</span>';
+            $labels = '<span class="kstls-duration">' . esc_html( $video['duration'] ) . '</span>';
         }
+        // ショートは、クリックする前に分かるように左上へ示す（再生時間は右下）。
+        // 幅で文字の大きさを切り替える入れ物は、一覧の幅の計算に影響しないようサムネイルに重ねる
+        if ( ! empty( $video['is_short'] ) ) {
+            $labels = '<span class="kstls-short-labels"><span class="kstls-short-badge">' . esc_html__( 'ショート', 'kashiwazaki-seo-tubelist-shortcode' ) . '</span>' . $labels . '</span>';
+        }
+        $html .= $labels;
         $html .= '</div>';
 
         $html .= '<div class="kstls-meta">';

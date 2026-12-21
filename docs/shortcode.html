@@ -11,7 +11,7 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">TubeList Shortcode</h2>
-            <span class="version">v1.0.2</span>
+            <span class="version">v1.0.3</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
@@ -27,12 +27,12 @@
 
     <main class="content">
         <h1>ショートコード <code>[ks_tubelist]</code></h1>
-        <p class="lead">本プラグインの中核となるショートコードです。16 種類の属性で取得元・件数・表示モード・並び順・装飾を細かく制御できます。</p>
+        <p class="lead">本プラグインの中核となるショートコードです。17 種類の属性で取得元・件数・表示モード・並び順・装飾を細かく制御できます。</p>
 
         <section>
             <h2>基本構文</h2>
             <pre><code>[ks_tubelist <em>必須属性 (channel | playlist | handle | video)</em> <em>オプション属性</em>]</code></pre>
-            <p>取得元として <code>channel</code> / <code>playlist</code> / <code>handle</code> / <code>video</code> のいずれか 1 つを必ず指定します。複数同時指定時は <code>video</code> &gt; <code>playlist</code> &gt; <code>handle</code> &gt; <code>channel</code> の優先順で解決します。</p>
+            <p>取得元として <code>channel</code> / <code>playlist</code> / <code>handle</code> / <code>video</code> のいずれか 1 つを必ず指定します。複数同時指定時は <code>video</code> &gt; <code>playlist</code> &gt; <code>handle</code> &gt; <code>channel</code> の優先順で解決します。<code>video</code> を指定しないときは、採用されない方の値も形式を確かめるので、形式が違うとエラーになります。</p>
         </section>
 
         <section>
@@ -75,6 +75,7 @@
 
 [ks_tubelist channel="UCxxxx" count="12" cols="4" type="shorts"]</code></pre>
             <p><code>type="video"</code> でショート以外の動画だけ、<code>type="shorts"</code> でショートだけを表示します。何も書かなければ、これまでどおり両方を表示します。</p>
+            <p>ショートの動画には、サムネイルの左上に「ショート」の目印が付きます。両方を表示する一覧でも、クリックする前にショートかどうかを見分けられます。設定は不要で、どの表示モードでも表示されます。</p>
         </section>
 
         <section>
@@ -128,13 +129,13 @@
                         <td><code>type</code></td>
                         <td>all</td>
                         <td>all / video / shorts</td>
-                        <td>表示する動画の種類。<code>all</code> は両方、<code>video</code> はショート以外の動画だけ、<code>shorts</code> はショートだけ。正方形か縦長で 3 分以内 (2024 年 10 月 15 日より前に公開された動画は 1 分以内) の動画をショートとみなします。</td>
+                        <td>表示する動画の種類。<code>all</code> は両方、<code>video</code> はショート以外の動画だけ、<code>shorts</code> はショートだけ。正方形か縦長で 3 分以内 (2024 年 10 月 15 日より前に公開された動画は 1 分以内) の動画をショートとみなします。ショートには、サムネイルの左上に「ショート」の目印が付きます。</td>
                     </tr>
                     <tr>
                         <td><code>order</code></td>
                         <td>newest</td>
-                        <td>newest / oldest / popular / random / manual</td>
-                        <td>並び順。popular / random は count×3 を取得母数にしてから上位/抽選で count 件にします。manual は取得元の並び (video は記述順、playlist は登録順) を維持します。</td>
+                        <td>newest / oldest / popular / likes / comments / random / manual</td>
+                        <td>並び順。<code>newest</code> は新しい順、<code>oldest</code> は古い順、<code>popular</code> は再生数の多い順、<code>likes</code> はいいね数の多い順、<code>comments</code> はコメント数の多い順、<code>random</code> はランダムです。popular / likes / comments / random は count×3 (最大 200 件) を取得母数にしてから上位/抽選で count 件にします。manual は取得元の並び (video は記述順、playlist はプレイリストの並び順) を維持します。</td>
                     </tr>
                     <tr>
                         <td><code>cache</code></td>
@@ -161,7 +162,7 @@
                         <td><code>per_page</code></td>
                         <td>管理画面の既定値</td>
                         <td>1〜count</td>
-                        <td>1 ページ (または 1 スクリーン) に表示する件数。paginate / loadmore / carousel で使用。</td>
+                        <td>paginate の 1 ページ、または loadmore の 1 回で表示する件数。carousel の 1 画面に並ぶ枚数は <code>cols</code> で決まります。先に読み込むサムネイルの枚数にも使います (全モード)。</td>
                     </tr>
                     <tr>
                         <td><code>cols</code></td>
@@ -221,13 +222,19 @@
         <section>
             <h2>動作上の注意点</h2>
             <div class="callout callout-warning">
-                <p><strong>popular / random は API 取得量が増えます。</strong> 並び替えのために <code>count×3</code> を取得するため、無料枠の消費が大きくなります。cache を長めに設定するか、十分な件数を取得する設計に変えてください。</p>
+                <p><strong>popular / likes / comments / random は API 取得量が増えます。</strong> 並び替えのために <code>count×3</code> を取得するため、無料枠の消費が大きくなります。cache を長めに設定するか、十分な件数を取得する設計に変えてください。</p>
+            </div>
+            <div class="callout callout-note">
+                <p><strong>再生数順・いいね数順・コメント数順は、取得した中での順位です。</strong> 取得元の先頭から <code>count</code> の 3 倍 (最大 200 件) を取得し、その中で多い順に並べます。<code>count="10"</code> なら 30 件の中の上位 10 件です。チャンネル全体の順位ではありません。<code>type</code> で種類を絞るときは、先頭から 200 件までの範囲で、その種類の動画を <code>count</code> の 3 倍まで集めて並べます。<code>video</code> で動画を直接指定したときは、指定した動画の中で並べます。同じ動画が 2 回登録されたプレイリストでは、いいね数順・コメント数順は 1 回だけ並べます。</p>
+            </div>
+            <div class="callout callout-note">
+                <p><strong>いいね数・コメント数を取得できない動画は最後に並びます。</strong> いいね数を公開していない動画や、コメントを受け付けていない動画は、数を取得できないため、0 件の動画より後ろになります。一覧から外れることはありませんが、<code>count</code> の件数に入らなければ表示されません。</p>
             </div>
             <div class="callout callout-note">
                 <p><strong>ショートの見分け方。</strong> YouTube Data API にはショートかどうかを示す項目が無いため、YouTube ヘルプ「<a href="https://support.google.com/youtube/answer/15424877" target="_blank" rel="noopener">3 分間の YouTube ショートについて</a>」の分類 (正方形か縦長で 3 分以内。2024 年 10 月 15 日より前の動画は 1 分以内) に合わせて、動画の縦横比と長さで判定します。縦横比が分からない動画と、配信予定・配信中の動画はショートとみなしません。日付は YouTube の公開日で判定します。公式アーティスト チャンネルは 3 分のショートの扱いが 2025 年 12 月 8 日からのため、それより前に公開された 1〜3 分の縦長の動画は、YouTube 上の分類と食い違うことがあります。</p>
             </div>
             <div class="callout callout-warning">
-                <p><strong>type で絞り込むと API 取得量が増えることがあります。</strong> 絞り込んだあとに count 件そろうまで、新しい方から 50 件ずつ読み進めます (50 件ごとに 2 ユニット、最大 200 件まで)。200 件の中に count 件見つからなければ、見つかった分だけを表示します。</p>
+                <p><strong>type で絞り込むと API 取得量が増えることがあります。</strong> <code>channel</code>・<code>handle</code>・<code>playlist</code> から絞り込むときは、絞り込んだあとに必要な件数 (popular / likes / comments / random は count の 3 倍) がそろうまで、先頭から最大 50 件ずつ読み進めます (チャンネルは新しい方から、プレイリストは並んでいる順。50 件ごとに約 2 ユニット、最大 200 件まで)。200 件の中に count 件見つからなければ、見つかった分だけを表示します。<code>video</code> で動画を直接指定したときは、指定した動画の中から探します。</p>
             </div>
             <div class="callout callout-note">
                 <p><strong>per_page は count を超えません。</strong> <code>count="6" per_page="12"</code> と指定しても、内部で <code>per_page = min(count, per_page) = 6</code> として扱われます。</p>
@@ -244,7 +251,7 @@
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
-            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.2</p>
+            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.3</p>
         </footer>
     </main>
 

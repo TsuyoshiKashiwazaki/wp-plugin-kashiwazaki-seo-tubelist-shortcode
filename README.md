@@ -3,7 +3,7 @@
 ![WordPress](https://img.shields.io/badge/WordPress-5.0%2B-blue.svg)
 ![PHP](https://img.shields.io/badge/PHP-7.2%2B-purple.svg)
 ![License](https://img.shields.io/badge/License-GPL--2.0--or--later-green.svg)
-![Version](https://img.shields.io/badge/version-1.0.2-blue.svg)
+![Version](https://img.shields.io/badge/version-1.0.3-blue.svg)
 
 YouTube のチャンネルID / プレイリストID / @ハンドルを指定して、固定ページや投稿内にレスポンシブな動画一覧をショートコード `[ks_tubelist]` で表示する WordPress プラグインです。YouTube Data API v3 を利用し、取得結果は WordPress の transient でキャッシュします。表示モード 4 種、JSON-LD 構造化データ、アクセシビリティ、ダークモード自動対応まで標準装備しています。
 
@@ -12,10 +12,11 @@ YouTube のチャンネルID / プレイリストID / @ハンドルを指定し�
 - ショートコード `[ks_tubelist]` による動画一覧の埋め込み
 - 取得元: チャンネルID (`UC...`) / プレイリストID (`PL/UU/FL/RD/OL/LL...`) / @ハンドル (`@MyChannel`) / 単発動画 (`video` 属性に動画ID・URL をカンマ区切りで複数指定可) に対応
 - 表示する動画の種類: ショートを除いた普通の動画だけ / ショートだけ / 両方（`type` 属性）
+- ショートの動画には、サムネイルの左上に「ショート」の目印を自動で表示
 - 表示モード: グリッド / ページネーション（数字ボタン）/ もっと見る / カルーセル（横スクロール）
-- 並び順: 新しい順 / 古い順 / 人気順（視聴回数）/ ランダム / 取得元の並び順を維持（`manual`）
+- 並び順: 新しい順 / 古い順 / 人気順（視聴回数）/ いいね数順 / コメント数順 / ランダム / 取得元の並び順を維持（`manual`）
 - 表示項目: タイトル / 公開日 / 再生時間 / 視聴回数 / 概要（説明文）
-- 概要文の `<details>` ベースのアコーディオン展開（JS不要、`:has()` 非対応ブラウザは JS フォールバック）
+- 概要文の `<details>` ベースのアコーディオン展開（JS不要、`:has()` 非対応ブラウザは JS フォールバック。グリッドだけのページは JS を読み込まないためフォールバックなし）
 - 見出しレベル制御（`heading_level` 属性で h2-h6 を選択、目次プラグイン対策）
 - タイトルの行数クランプ（`title_lines` 属性）
 - 日付フォーマット個別指定（`date_format` 属性）
@@ -29,7 +30,7 @@ YouTube のチャンネルID / プレイリストID / @ハンドルを指定し�
 - `prefers-color-scheme: dark` でダークモード自動対応（`kstls-no-dark` クラスで opt-out 可）
 - カルーセルのキーボード操作（ArrowLeft / ArrowRight / Home / End）
 - レスポンシブ対応（900px / 640px / 420px ブレークポイントで自動列調整）
-- 21 個の CSS カスタムプロパティで配色・余白・行数を上書き可能
+- CSS カスタムプロパティで配色・余白などを調整可能
 - 初回バッチ画像の `loading="eager"` + `fetchpriority="high"` で LCP 改善
 - アセットの `filemtime()` ベース cache busting（CDN キャッシュ自動切替）
 - 本文にショートコード検出時に `wp_head` で先行 enqueue（FOUC 防止）
@@ -93,9 +94,9 @@ YouTube のチャンネルID / プレイリストID / @ハンドルを指定し�
 [ks_tubelist channel="UCxxxx" count="12" cols="4" type="shorts"]
 ```
 
-`type="video"` でショート以外の動画だけ、`type="shorts"` でショートだけを表示します。何も書かなければ、これまでどおり両方を表示します。
+`type="video"` でショート以外の動画だけ、`type="shorts"` でショートだけを表示します。何も書かなければ、これまでどおり両方を表示します。ショートの動画には、サムネイルの左上に「ショート」の目印が付くため、両方を表示していてもクリックする前に見分けられます（設定は不要です）。
 
-正方形か縦長で 3 分以内（2024年10月15日より前に公開された動画は 1 分以内）の動画をショートとみなします。YouTube ヘルプ「[3 分間の YouTube ショートについて](https://support.google.com/youtube/answer/15424877)」の分類に合わせ、動画の縦横比と長さで判定しています。絞り込むときは、新しい方から 200 件の中から `count` 件を探します。
+正方形か縦長で 3 分以内（2024年10月15日より前に公開された動画は 1 分以内）の動画をショートとみなします。YouTube ヘルプ「[3 分間の YouTube ショートについて](https://support.google.com/youtube/answer/15424877)」の分類に合わせ、動画の縦横比と長さで判定しています。`channel` / `handle` / `playlist` から絞り込むときは、先頭から 200 件の中から `count` 件を探します（チャンネルは新しい方から、プレイリストは並んでいる順）。`video` で動画を直接指定したときは、指定した動画の中から探します。
 
 ### 属性一覧
 
@@ -105,13 +106,12 @@ YouTube のチャンネルID / プレイリストID / @ハンドルを指定し�
 | `playlist` | ― | プレイリストID（`PL` / `UU` / `FL` / `RD` / `OL` / `LL` 始まり） |
 | `handle` | ― | @ハンドル（例: `@MyChannel`）。内部で API がチャンネルIDに解決 |
 | `video` | ― | 動画ID（11文字）または動画URL。カンマ区切りで複数指定可（最大200件） |
-
 | `count` | `12` | 取得する動画件数（1〜200）。`video` 指定時に未指定なら指定した動画を全件表示。`type` で絞り込むときは絞り込んだあとの件数 |
 | `type` | `all` | 表示する動画の種類。`all`（両方）/ `video`（ショート以外の動画だけ）/ `shorts`（ショートだけ） |
 | `mode` | 管理画面の既定値 | 表示モード。`grid` / `paginate` / `loadmore` / `carousel` |
-| `per_page` | 管理画面の既定値 | 1ページ（1スクリーン）に表示する件数 |
+| `per_page` | 管理画面の既定値 | `paginate` の1ページ、または `loadmore` の1回で表示する件数。`carousel` の1画面に並ぶ枚数は `cols` で決まる。先に読み込むサムネイルの枚数にも使う（全モード） |
 | `cols` | `3` | グリッドの列数（1〜8）。画面幅に応じて自動で減少 |
-| `order` | `newest` | 並び順。`newest` / `oldest` / `popular` / `random` / `manual`（取得元の並びを維持。`video` 指定時に未指定なら記述順 = `manual` 扱い） |
+| `order` | `newest` | 並び順。`newest`（新しい順）/ `oldest`（古い順）/ `popular`（視聴回数の多い順）/ `likes`（いいね数の多い順）/ `comments`（コメント数の多い順）/ `random` / `manual`（取得元の並びを維持。`video` 指定時に未指定なら記述順 = `manual` 扱い） |
 | `show` | `title,date` | 表示項目をカンマ区切りで指定。`title` / `date` / `duration` / `views` / `description` |
 | `excerpt_length` | `120` | `description` を表示する際の最大文字数。`0` で全文表示 |
 | `cache` | `3600` | 取得結果のキャッシュ秒数。`0` で無効化 |
@@ -120,23 +120,26 @@ YouTube のチャンネルID / プレイリストID / @ハンドルを指定し�
 | `date_format` | WP 設定値 | PHP 日付フォーマット文字列（例: `Y/m/d`） |
 | `jsonld` | `no` | `yes` で `ItemList` + `VideoObject` の JSON-LD を出力（SEO 用） |
 
-> 取得元（`channel` / `playlist` / `handle` / `video`）は通常いずれか 1 つを指定します。複数同時指定した場合は `video` > `playlist` > `handle` > `channel` の優先順で 1 つだけが採用されます。
+> `popular` / `likes` / `comments` は、取得元の先頭から `count` の 3 倍（最大 200 件）を取得し、その中で多い順に並べて `count` 件を表示します。チャンネル全体の順位ではありません。`type` で種類を絞るときは、先頭から 200 件までの範囲で、その種類の動画を `count` の 3 倍まで集めて並べます。同じ動画が 2 回登録されたプレイリストでは、`likes` / `comments` は 1 回だけ並べます。いいね数・コメント数を取得できない動画（公開していない、コメントを受け付けていないなど）は、0 件の動画より後ろに並びます。
+
+> 取得元（`channel` / `playlist` / `handle` / `video`）は通常いずれか 1 つを指定します。複数同時指定した場合は `video` > `playlist` > `handle` > `channel` の優先順で 1 つだけが採用されます。`video` を指定しないときは、採用されない方の値も形式を確かめるので、形式が違うとエラーになります。
 
 ## CSS カスタマイズ
 
-主要な見た目は 21 個の CSS カスタムプロパティで上書きできます。
+主要な見た目は 18 個の CSS カスタムプロパティで決まります。配色や余白は、次のように上書きできます。列数とタイトルの行数は、ショートコードの `cols` / `title_lines` 属性で指定してください（CSS で上書きしても、属性の値が優先されます）。
 
 ```css
 .kstls-tubelist {
     --kstls-gap: 24px;
     --kstls-radius: 10px;
     --kstls-title-color: #111;
-    --kstls-title-lines: 3;
     --kstls-sub-color: #888;
     --kstls-link-color: inherit;
     --kstls-control-bg: #ffffff;
     --kstls-control-active-bg: #1d2327;
     --kstls-duration-bg: rgba(0, 0, 0, 0.8);
+    --kstls-short-bg: #cc0000;
+    --kstls-short-color: #ffffff;
     --kstls-scroll-offset: 80px;
 }
 ```

@@ -3,7 +3,7 @@
  * Plugin Name: Kashiwazaki SEO TubeList Shortcode
  * Plugin URI: https://www.tsuyoshikashiwazaki.jp
  * Description: YouTubeのチャンネルIDまたはプレイリストIDを指定し、固定ページや投稿内にレスポンシブな動画一覧グリッドをショートコード [ks_tubelist] で表示するプラグイン。YouTube Data API v3 を使用し、結果は transient でキャッシュします。
- * Version: 1.0.2
+ * Version: 1.0.3
  * Author: 柏崎剛 (Tsuyoshi Kashiwazaki)
  * Author URI: https://www.tsuyoshikashiwazaki.jp/profile/
  * License: GPL v2 or later
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'KSTLS_VERSION', '1.0.2' );
+define( 'KSTLS_VERSION', '1.0.3' );
 define( 'KSTLS_PLUGIN_FILE', __FILE__ );
 define( 'KSTLS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KSTLS_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

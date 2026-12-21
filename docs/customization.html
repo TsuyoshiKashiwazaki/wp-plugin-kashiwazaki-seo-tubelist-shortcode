@@ -11,7 +11,7 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">TubeList Shortcode</h2>
-            <span class="version">v1.0.2</span>
+            <span class="version">v1.0.3</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
@@ -27,7 +27,7 @@
 
     <main class="content">
         <h1>カスタマイズ</h1>
-        <p class="lead">CSS カスタムプロパティ (CSS 変数) 21 個で配色・余白・行数・ヘッダー高さ補正まで子テーマからクリーンに上書きできます。ダークモード / アクセシビリティ / レスポンシブも標準対応です。</p>
+        <p class="lead">CSS カスタムプロパティ (CSS 変数) で配色・余白・ヘッダー高さ補正まで子テーマからクリーンに上書きできます。ダークモード / アクセシビリティ / レスポンシブも標準対応です。</p>
 
         <section>
             <h2>CSS 変数の上書き方法</h2>
@@ -36,24 +36,23 @@
     --kstls-gap: 24px;
     --kstls-radius: 10px;
     --kstls-title-color: #111;
-    --kstls-title-lines: 3;
     --kstls-sub-color: #888;
 }</code></pre>
             <p>特定のショートコードだけに適用したい場合は、ショートコードを囲む親要素にクラスを付けて scoping します。</p>
         </section>
 
         <section>
-            <h2>全 CSS 変数一覧 (21 個)</h2>
+            <h2>全 CSS 変数一覧 (18 個)</h2>
             <h3>レイアウト系</h3>
             <table>
                 <thead>
                     <tr><th>変数</th><th>初期値</th><th>用途</th></tr>
                 </thead>
                 <tbody>
-                    <tr><td><code>--kstls-cols</code></td><td>3</td><td>グリッド列数 (ショートコード <code>cols</code> 属性で自動上書き)</td></tr>
+                    <tr><td><code>--kstls-cols</code></td><td>3</td><td>グリッド列数。ショートコードの <code>cols</code> 属性で指定します (CSS で上書きしても、属性の値が優先されます)</td></tr>
                     <tr><td><code>--kstls-gap</code></td><td>20px</td><td>カード間の隙間</td></tr>
-                    <tr><td><code>--kstls-radius</code></td><td>6px</td><td>サムネイル・ボタンの角丸半径</td></tr>
-                    <tr><td><code>--kstls-title-lines</code></td><td>2</td><td>タイトルの行数制限 (<code>title_lines</code> 属性で自動上書き)</td></tr>
+                    <tr><td><code>--kstls-radius</code></td><td>6px</td><td>サムネイルの角丸半径</td></tr>
+                    <tr><td><code>--kstls-title-lines</code></td><td>2</td><td>タイトルの行数制限。ショートコードの <code>title_lines</code> 属性で指定します (CSS で上書きしても、属性の値が優先されます)</td></tr>
                     <tr><td><code>--kstls-scroll-offset</code></td><td>80px</td><td>ページネーション切替時のスクロール上端オフセット (固定ヘッダー対応)</td></tr>
                 </tbody>
             </table>
@@ -93,19 +92,25 @@
                 <tbody>
                     <tr><td><code>--kstls-duration-bg</code></td><td>rgba(0,0,0,0.75)</td><td>サムネ右下の再生時間バッジ背景</td></tr>
                     <tr><td><code>--kstls-duration-color</code></td><td>#ffffff</td><td>同 文字色</td></tr>
-                    <tr><td><code>--kstls-error-bg</code></td><td>#fff7f7</td><td>エラーメッセージ背景 (編集者にのみ表示)</td></tr>
-                    <tr><td><code>--kstls-error-border</code></td><td>#d63638</td><td>同 左ボーダー</td></tr>
+                    <tr><td><code>--kstls-short-bg</code></td><td>#cc0000</td><td>サムネ左上の「ショート」の目印の背景</td></tr>
+                    <tr><td><code>--kstls-short-color</code></td><td>#ffffff</td><td>同 文字色</td></tr>
                 </tbody>
             </table>
+
+            <p>「ショート」の目印を表示したくない場合は、次の CSS を追加します。</p>
+            <pre><code>.kstls-tubelist .kstls-short-badge {
+    display: none;
+}</code></pre>
         </section>
 
         <section>
             <h2>ダークモード自動対応</h2>
-            <p>OS / ブラウザのダークモード設定 (<code>prefers-color-scheme: dark</code>) を検知すると、CSS 変数 8 個が自動的に上書きされます。利用者側で何もする必要はありません。</p>
+            <p>OS / ブラウザのダークモード設定 (<code>prefers-color-scheme: dark</code>) を検知すると、CSS 変数 9 個が自動的に上書きされます。利用者側で何もする必要はありません。</p>
             <pre><code>@media (prefers-color-scheme: dark) {
-    .kstls-tubelist:not(.kstls-no-dark) {
+    .kstls-tubelist:not(.kstls-no-dark, .kstls-no-dark *) {
         --kstls-title-color: #f0f0f1;
         --kstls-sub-color: #b4b8be;
+        --kstls-link-color: inherit;
         --kstls-control-bg: #2c3338;
         --kstls-control-color: #f0f0f1;
         --kstls-control-border: #50575e;
@@ -173,11 +178,11 @@
         <section>
             <h2>パフォーマンス機能</h2>
             <ul>
-                <li><strong>filemtime cache busting</strong>: CSS / JS の URL に <code>?ver=1.0.2.&lt;filemtime&gt;</code> を付与。ファイル更新時に CDN キャッシュが即座に切り替わります</li>
+                <li><strong>filemtime cache busting</strong>: CSS / JS の URL に <code>?ver=1.0.3.&lt;filemtime&gt;</code> を付与。ファイル更新時に CDN キャッシュが即座に切り替わります</li>
                 <li><strong>FOUC 防止</strong>: 本文にショートコードが検出された場合、<code>wp_head</code> 段階で CSS を先行 enqueue</li>
                 <li><strong>初回バッチ eager</strong>: per_page 件目までのサムネは <code>loading="eager"</code> + <code>fetchpriority="high"</code> で LCP 改善</li>
                 <li><strong>後続 lazy</strong>: per_page 件目以降は <code>loading="lazy"</code> + <code>decoding="async"</code></li>
-                <li><strong>transient キャッシュ</strong>: 取得元 + 件数 + 並び順の組み合わせを MD5 キーで保持 (デフォルト 3600 秒)</li>
+                <li><strong>transient キャッシュ</strong>: 取得元 + 件数 + 並び順 + 動画の種類 + プラグインのバージョンの組み合わせを MD5 キーで保持 (デフォルト 3600 秒)</li>
             </ul>
         </section>
 
@@ -188,7 +193,7 @@
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
-            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.2</p>
+            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.3</p>
         </footer>
     </main>
 

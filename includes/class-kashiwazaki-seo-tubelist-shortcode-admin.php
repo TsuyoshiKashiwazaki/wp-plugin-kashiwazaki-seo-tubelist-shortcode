@@ -250,7 +250,7 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Admin {
                step="1"
                class="small-text" />
         <p class="description">
-            <?php esc_html_e( 'ページネーション / もっと見る / カルーセルで1ページ（または1スクリーン）に表示する件数。1〜200。', 'kashiwazaki-seo-tubelist-shortcode' ); ?>
+            <?php esc_html_e( 'ページネーションの1ページ、または「もっと見る」1回で表示する件数。1〜200。カルーセルの1画面に並ぶ枚数は cols 属性で決まります。', 'kashiwazaki-seo-tubelist-shortcode' ); ?>
         </p>
         <?php
     }
@@ -409,7 +409,7 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Admin {
                 <tr>
                     <td><code>type</code></td>
                     <td>all</td>
-                    <td><?php esc_html_e( '表示する動画の種類。all（両方）/ video（ショート以外の動画だけ）/ shorts（ショートだけ）。正方形か縦長で 3 分以内（2024年10月15日より前の動画は 1 分以内）をショートとみなします。絞り込むときは新しい方から 200 件の中から count 件を探します。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
+                    <td><?php esc_html_e( '表示する動画の種類。all（両方）/ video（ショート以外の動画だけ）/ shorts（ショートだけ）。正方形か縦長で 3 分以内（2024年10月15日より前の動画は 1 分以内）をショートとみなし、サムネイルの左上に「ショート」の目印を付けます。絞り込むときは、取得元の先頭から 200 件（video で直接指定したときは、指定した動画）の中から count 件を探します。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
                 </tr>
                 <tr>
                     <td><code>mode</code></td>
@@ -419,7 +419,7 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Admin {
                 <tr>
                     <td><code>per_page</code></td>
                     <td><?php esc_html_e( '管理画面の既定値', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
-                    <td><?php esc_html_e( '1ページ（または1スクリーン）に表示する件数。paginate / loadmore / carousel で使用。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
+                    <td><?php esc_html_e( 'paginate の1ページ、または loadmore の1回で表示する件数。carousel の1画面に並ぶ枚数は cols で決まります。先に読み込むサムネイルの枚数にも使います（全モード）。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
                 </tr>
                 <tr>
                     <td><code>cols</code></td>
@@ -429,7 +429,7 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Admin {
                 <tr>
                     <td><code>order</code></td>
                     <td>newest</td>
-                    <td><?php esc_html_e( '並び順。newest / oldest / popular / random / manual。popular は count×3 件を取得した中での再生数順。manual は取得元の並び（video は記述順、playlist は登録順）を維持。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
+                    <td><?php esc_html_e( '並び順。newest / oldest / popular / likes / comments / random / manual。popular は再生数順、likes はいいね数順、comments はコメント数順（どれも count×3 件（最大 200 件）を取得した中での多い順。いいね数・コメント数を取得できない動画は最後）。manual は取得元の並び（video は記述順、playlist はプレイリストの並び順）を維持。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
                 </tr>
                 <tr>
                     <td><code>show</code></td>
@@ -476,7 +476,6 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Admin {
     --kstls-gap: 20px;
     --kstls-radius: 6px;
     --kstls-title-color: #1d2327;
-    --kstls-title-lines: 2;
     --kstls-sub-color: #646970;
     --kstls-link-color: inherit;
     --kstls-bg: transparent;
@@ -485,6 +484,8 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Admin {
     --kstls-control-border: #d0d4d9;
     --kstls-duration-bg: rgba(0, 0, 0, 0.75);
     --kstls-duration-color: #fff;
+    --kstls-short-bg: #cc0000;
+    --kstls-short-color: #fff;
     --kstls-scroll-offset: 80px;
 }</pre>
         <?php

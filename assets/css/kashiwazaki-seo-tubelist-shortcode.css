@@ -16,8 +16,8 @@
     --kstls-control-active-color: #ffffff;
     --kstls-duration-bg: rgba(0, 0, 0, 0.75);
     --kstls-duration-color: #ffffff;
-    --kstls-error-bg: #fff7f7;
-    --kstls-error-border: #d63638;
+    --kstls-short-bg: #cc0000;
+    --kstls-short-color: #ffffff;
     --kstls-scroll-offset: 80px;
     margin: 1.5em 0;
     background: var(--kstls-bg);
@@ -89,6 +89,66 @@
     color: var(--kstls-duration-color);
     border-radius: 3px;
     font-variant-numeric: tabular-nums;
+}
+
+/* ショートの目印（左上）と再生時間（右下）を、サムネイルに重ねる入れ物 */
+.kstls-tubelist .kstls-short-labels {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    container-type: inline-size;
+    pointer-events: none;
+}
+
+.kstls-tubelist .kstls-short-badge {
+    position: absolute;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    background: var(--kstls-short-bg);
+    color: var(--kstls-short-color);
+    border-radius: 3px;
+}
+
+/* 小さいサムネイルでも重ならない大きさを基本にし（さらに狭いときは入れ物の幅に比例して縮める）、
+   幅が十分なときだけ通常の大きさにする。:where() は、サイト側で .kstls-duration に書いた CSS を今までどおり優先させるため */
+.kstls-tubelist .kstls-short-badge {
+    left: 2px;
+    left: min(2px, 3.4cqw);
+    top: 2px;
+    top: min(2px, 3.4cqw);
+    padding: 1px 3px;
+    padding: min(1px, 1.7cqw) min(3px, 5.1cqw);
+    font-size: 10px;
+    font-size: min(10px, 17cqw);
+}
+
+.kstls-tubelist :where(.kstls-short-labels) .kstls-duration {
+    right: 2px;
+    right: min(2px, 3.4cqw);
+    bottom: 2px;
+    bottom: min(2px, 3.4cqw);
+    padding: 1px 3px;
+    padding: min(1px, 1.7cqw) min(3px, 5.1cqw);
+    font-size: 10px;
+    font-size: min(10px, 17cqw);
+}
+
+@container (min-width: 111px) {
+    .kstls-tubelist .kstls-short-badge {
+        left: 6px;
+        top: 6px;
+        padding: 2px 6px;
+        font-size: 0.8em;
+    }
+    .kstls-tubelist :where(.kstls-short-labels) .kstls-duration {
+        right: 6px;
+        bottom: 6px;
+        padding: 2px 6px;
+        font-size: 0.8em;
+    }
 }
 
 .kstls-tubelist .kstls-meta {
@@ -390,8 +450,8 @@
 .kstls-tubelist + .kstls-error,
 .kstls-error {
     padding: 8px 12px;
-    border-left: 4px solid var(--kstls-error-border, #d63638);
-    background: var(--kstls-error-bg, #fff7f7);
+    border-left: 4px solid #d63638;
+    background: #fff7f7;
     color: #3c3c3c;
 }
 
@@ -411,7 +471,7 @@
 
 /* U4: ダークモード自動対応 */
 @media (prefers-color-scheme: dark) {
-    .kstls-tubelist:not(.kstls-no-dark) {
+    .kstls-tubelist:not(.kstls-no-dark, .kstls-no-dark *) {
         --kstls-title-color: #f0f0f1;
         --kstls-sub-color: #b4b8be;
         --kstls-link-color: inherit;
@@ -422,11 +482,35 @@
         --kstls-control-active-color: #1d2327;
         --kstls-duration-bg: rgba(0, 0, 0, 0.85);
     }
-    .kstls-tubelist:not(.kstls-no-dark) .kstls-pagination button:hover:not(:disabled),
-    .kstls-tubelist:not(.kstls-no-dark) .kstls-pagination button:focus-visible:not(:disabled),
-    .kstls-tubelist:not(.kstls-no-dark).kstls-mode-carousel .kstls-carousel-controls button:hover:not(:disabled),
-    .kstls-tubelist:not(.kstls-no-dark).kstls-mode-carousel .kstls-carousel-controls button:focus-visible:not(:disabled) {
+    .kstls-tubelist:not(.kstls-no-dark, .kstls-no-dark *) .kstls-pagination button:hover:not(:disabled),
+    .kstls-tubelist:not(.kstls-no-dark, .kstls-no-dark *) .kstls-pagination button:focus-visible:not(:disabled),
+    .kstls-tubelist:not(.kstls-no-dark, .kstls-no-dark *).kstls-mode-carousel .kstls-carousel-controls button:hover:not(:disabled),
+    .kstls-tubelist:not(.kstls-no-dark, .kstls-no-dark *).kstls-mode-carousel .kstls-carousel-controls button:focus-visible:not(:disabled) {
         background: #3c434a;
         border-color: #8c8f94;
+    }
+}
+
+/* :not() の中に複数の条件を書けない古いブラウザ向け（色は上と同じ） */
+@supports not selector(:not(a, b)) {
+    @media (prefers-color-scheme: dark) {
+        .kstls-tubelist:not(.kstls-no-dark) {
+            --kstls-title-color: #f0f0f1;
+            --kstls-sub-color: #b4b8be;
+            --kstls-link-color: inherit;
+            --kstls-control-bg: #2c3338;
+            --kstls-control-color: #f0f0f1;
+            --kstls-control-border: #50575e;
+            --kstls-control-active-bg: #f0f0f1;
+            --kstls-control-active-color: #1d2327;
+            --kstls-duration-bg: rgba(0, 0, 0, 0.85);
+        }
+        .kstls-tubelist:not(.kstls-no-dark) .kstls-pagination button:hover:not(:disabled),
+        .kstls-tubelist:not(.kstls-no-dark) .kstls-pagination button:focus-visible:not(:disabled),
+        .kstls-tubelist:not(.kstls-no-dark).kstls-mode-carousel .kstls-carousel-controls button:hover:not(:disabled),
+        .kstls-tubelist:not(.kstls-no-dark).kstls-mode-carousel .kstls-carousel-controls button:focus-visible:not(:disabled) {
+            background: #3c434a;
+            border-color: #8c8f94;
+        }
     }
 }

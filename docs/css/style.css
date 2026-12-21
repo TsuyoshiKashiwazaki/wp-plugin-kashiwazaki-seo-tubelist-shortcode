@@ -636,6 +636,24 @@ li {
         gap: 12px;
     }
 
+    .step-body {
+        min-width: 0;
+    }
+
+    .content a,
+    .content :not(pre) > code {
+        overflow-wrap: anywhere;
+    }
+
+    .content table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    .content table code {
+        overflow-wrap: normal;
+    }
+
     table.widefat {
         font-size: 13px;
     }

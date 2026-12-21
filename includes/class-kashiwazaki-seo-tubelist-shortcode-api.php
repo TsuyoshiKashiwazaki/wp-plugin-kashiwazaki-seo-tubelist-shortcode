@@ -178,6 +178,9 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Api {
                     'duration_iso' => isset( $item['contentDetails']['duration'] ) ? $item['contentDetails']['duration'] : '',
                     'duration'     => isset( $item['contentDetails']['duration'] ) ? self::format_duration( $item['contentDetails']['duration'] ) : '',
                     'view_count'   => isset( $item['statistics']['viewCount'] ) ? (int) $item['statistics']['viewCount'] : 0,
+                    // いいね数やコメント数を公開していない動画では項目ごと返らない。0 件と区別するため null にする
+                    'like_count'   => isset( $item['statistics']['likeCount'] ) ? (int) $item['statistics']['likeCount'] : null,
+                    'comment_count' => isset( $item['statistics']['commentCount'] ) ? (int) $item['statistics']['commentCount'] : null,
                     'is_short'     => self::is_short_video(
                         $duration_iso,
                         $published_at,
@@ -196,10 +199,11 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Api {
      *
      * 種類で絞ると、読んだ件数より表示できる件数が少なくなる。そこで 50 件ずつ読んでは
      * 詳細を取り、足りなければ次の 50 件へ進む。読むのは先頭から scan_max 件まで。
+     * 同じ動画が何回登録されていても 1 回だけ数える。
      *
      * @param string $playlist_id プレイリストID
      * @param int    $need        集める件数
-     * @param string $type        'video'（ショート以外）または 'shorts'（ショートだけ）
+     * @param string $type        'all'（両方）/ 'video'（ショート以外）/ 'shorts'（ショートだけ）
      * @param int    $scan_max    先頭から読む件数の上限（1〜200）
      * @return array|WP_Error 動画詳細の配列（プレイリストの並び順）
      */

@@ -4,6 +4,33 @@
 
 形式は [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) に準拠し、バージョニングは [Semantic Versioning](https://semver.org/lang/ja/) に従います。
 
+## [1.0.3] - 2026-12-21
+
+### Added
+
+- 並び順 `order="likes"`（いいね数の多い順）と `order="comments"`（コメント数の多い順）を追加。`popular` と同じく、取得元の先頭から `count` の 3 倍（最大 200 件）を取得した中で並べる
+- いいね数・コメント数を取得できない動画（公開していない、コメントを受け付けていないなど）は、0 件の動画より後ろに置く
+- 同じ動画が 2 回登録されたプレイリストでは、`likes` / `comments` は 1 回だけ並べる（ほかの並び順の扱いは変わらない）
+- ショートの動画に、サムネイルの左上の目印「ショート」を追加。どの表示モードでも、設定なしで表示する。右下の再生時間とは重ならない
+- 目印の色を変える CSS カスタムプロパティ `--kstls-short-bg` / `--kstls-short-color` を追加
+
+### Changed
+
+- プラグインを更新したあとは、前のバージョンが作った取得結果のキャッシュを使わず、取り直すように変更
+
+### Fixed
+
+- YouTube Data API が動画の詳細を要求と違う順で返すと、プレイリストの並び（`manual` で使う順）が崩れることがあったのを修正
+- ページネーションのページ数が 8 以上のとき、ページを進めても数字ボタンが変わらず、表示中のページの印（`aria-current` を含む）が消えていたのを修正
+- マニュアル（`docs/`）をスマートフォンの幅で見ると、表や長いコードが画面の横にはみ出していたのを修正
+- ショートコードを囲む要素に `kstls-no-dark` クラスを付けても、ダークモードの配色が無効にならなかったのを修正
+- マニュアルと README の CSS カスタムプロパティの説明の誤り（個数・用途・列数とタイトルの行数の指定方法）を修正
+- 説明の誤り（カルーセルの 641〜900px の幅、`type` で絞り込むときに読む順、`manual` のプレイリストの順、カルーセルでの `per_page` の働きと矢印ボタンの位置、グリッドの概要文の動作）を修正
+
+### Removed
+
+- 指定しても表示に反映されなかった CSS カスタムプロパティ `--kstls-error-bg` / `--kstls-error-border` を削除（エラー表示の見た目は変わらない）
+
 ## [1.0.2] - 2026-12-15
 
 ### Added
@@ -74,7 +101,7 @@
 - `prefers-reduced-motion` で smooth scroll / transition を無効化
 
 #### デザイン / レスポンシブ
-- 21 個の CSS カスタムプロパティ（配色 / 余白 / 角丸 / 行数 / スクロールオフセット）
+- 18 個の CSS カスタムプロパティ（配色 / 余白 / 角丸 / 行数 / スクロールオフセット）
 - `prefers-color-scheme: dark` でダークモード自動対応（`kstls-no-dark` で opt-out 可）
 - 900px / 640px / 420px のブレークポイントで自動列調整
 - カルーセルの `scroll-snap-type: x mandatory` と端到達検知 disabled
@@ -91,6 +118,7 @@
 - `uninstall.php`: オプション + transient の完全削除（マルチサイト対応）
 - マニュアル `docs/` 一式（HTML 7 ページ + スクリーンショット 14 枚 + メインビジュアル + 図解 2 枚）
 
+[1.0.3]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-tubelist-shortcode/releases/tag/v1.0.3
 [1.0.2]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-tubelist-shortcode/releases/tag/v1.0.2
 [1.0.1]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-tubelist-shortcode/releases/tag/v1.0.1
 [1.0.0]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-tubelist-shortcode/releases/tag/v1.0.0

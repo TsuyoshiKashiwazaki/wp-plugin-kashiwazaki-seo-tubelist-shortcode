@@ -11,7 +11,7 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">TubeList Shortcode</h2>
-            <span class="version">v1.0.2</span>
+            <span class="version">v1.0.3</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
@@ -79,7 +79,7 @@
                 <li>翌日まで待つ (太平洋時間 0 時にリセット)</li>
                 <li>Google Cloud Console から「割り当てを増やす」リクエストを送る</li>
                 <li>cache 秒数を長くしてリクエスト回数を減らす (推奨 86400 = 24 時間)</li>
-                <li><code>order="popular"</code> / <code>order="random"</code> は通常の 3 倍の取得量を消費するため、必要なときだけ使用</li>
+                <li><code>order="popular"</code> / <code>order="likes"</code> / <code>order="comments"</code> / <code>order="random"</code> は通常の 3 倍の取得量を消費するため、必要なときだけ使用</li>
             </ul>
 
             <h3>6. リンク文字色がオレンジで下線になる (テーマと衝突)</h3>
@@ -103,7 +103,7 @@
 
             <h3>8. CDN (Cloudflare 等) で古い CSS / JS が返る</h3>
             <p><strong>原因:</strong> CDN 側で長期キャッシュされている。</p>
-            <p>本プラグインは <code>filemtime()</code> を使った自動 cache busting に対応しています (URL に <code>?ver=1.0.2.&lt;数値&gt;</code> が付く)。プラグインのファイルを更新すると <code>filemtime()</code> が変わり、CDN は新しい URL として再取得します。</p>
+            <p>本プラグインは <code>filemtime()</code> を使った自動 cache busting に対応しています (URL に <code>?ver=1.0.3.&lt;数値&gt;</code> が付く)。プラグインのファイルを更新すると <code>filemtime()</code> が変わり、CDN は新しい URL として再取得します。</p>
             <p>それでも更新されない場合は、CDN 側で手動 purge してください。</p>
 
             <h3>9. ハンドル (@xxx) を指定しても動画が出ない</h3>
@@ -114,7 +114,7 @@
             </ul>
 
             <h3>10. ショートと普通の動画が混ざって表示される</h3>
-            <p><strong>原因:</strong> 何も指定しないと、チャンネルやプレイリストにある動画を、ショートも普通の動画も区別せずに表示します。</p>
+            <p><strong>原因:</strong> 何も指定しないと、チャンネルやプレイリストにある動画を、ショートも普通の動画も一緒に表示します。ショートには、サムネイルの左上に「ショート」の目印が付きます。</p>
             <ul>
                 <li>普通の動画だけにするには <code>type="video"</code>、ショートだけにするには <code>type="shorts"</code> をショートコードに書き足します (例: <code>[ks_tubelist channel="UCxxxx" count="12" type="video"]</code>)</li>
                 <li>書き足した直後に表示が変わらない場合は、ブラウザやページのキャッシュを確認してください (ショートコードの属性が変わると、プラグインの取得結果のキャッシュは別に作り直されます)</li>
@@ -181,7 +181,7 @@
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
-            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.2</p>
+            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.3</p>
         </footer>
     </main>
 

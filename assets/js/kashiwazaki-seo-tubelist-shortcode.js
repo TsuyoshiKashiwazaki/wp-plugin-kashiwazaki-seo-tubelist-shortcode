@@ -29,6 +29,31 @@
         return isNaN( parsed ) ? 80 : parsed;
     }
 
+    // 8 ページ以上のとき、表示中のページの前後だけを数字で出すための並び（0 は省略記号）。
+    // PHP 側の compute_pagination_pages() と同じ
+    function visiblePages( current, total ) {
+        var list  = [ 1 ];
+        var start = Math.max( 2, current - 1 );
+        var end   = Math.min( total - 1, current + 1 );
+        if ( start > 2 ) {
+            list.push( 0 );
+        }
+        for ( var p = start; p <= end; p++ ) {
+            list.push( p );
+        }
+        if ( end < total - 1 ) {
+            list.push( 0 );
+        }
+        list.push( total );
+        return list;
+    }
+
+    // 数字の <li> ならページ番号、省略記号の <li> なら 0
+    function pageOfItem( item ) {
+        var btn = item.querySelector( '.kstls-page-number' );
+        return btn ? parseInt( btn.getAttribute( 'data-page' ), 10 ) : 0;
+    }
+
     function setupPaginate( container ) {
         var perPage = parseInt( container.getAttribute( 'data-per-page' ), 10 ) || 12;
         var total   = parseInt( container.getAttribute( 'data-total' ), 10 ) || 0;
@@ -41,6 +66,51 @@
         var nextBtn = nav.querySelector( '.kstls-page-next' );
         var current = 1;
 
+        var numberList   = nav.querySelector( '.kstls-page-numbers' );
+        var ellipsis     = nav.querySelector( '.kstls-page-ellipsis' );
+        var ellipsisItem = ellipsis ? ellipsis.parentNode.cloneNode( true ) : null;
+
+        function bindNumber( btn ) {
+            btn.addEventListener( 'click', function() {
+                goTo( parseInt( btn.getAttribute( 'data-page' ), 10 ) );
+            } );
+        }
+
+        function createNumberItem( page ) {
+            var item  = numberList.firstElementChild.cloneNode( true );
+            var btn   = item.querySelector( '.kstls-page-number' );
+            var label = btn.getAttribute( 'aria-label' ) || '';
+            btn.setAttribute( 'aria-label', label.replace( btn.getAttribute( 'data-page' ), String( page ) ) );
+            btn.setAttribute( 'data-page', String( page ) );
+            btn.textContent = String( page );
+            bindNumber( btn );
+            return item;
+        }
+
+        // 省略記号があるとき（8 ページ以上）だけ、数字の並びを表示中のページに合わせる。
+        // 残る数字は動かさない（押したボタンからフォーカスを外さないため）
+        function updateNumbers( page ) {
+            if ( ! ellipsisItem ) {
+                return;
+            }
+            var wanted = visiblePages( page, pages );
+            var items  = numberList.children;
+            for ( var i = items.length - 1; i >= 0; i-- ) {
+                var number = pageOfItem( items[ i ] );
+                if ( ! number || wanted.indexOf( number ) === -1 ) {
+                    numberList.removeChild( items[ i ] );
+                }
+            }
+            var next = numberList.firstElementChild;
+            for ( var j = 0; j < wanted.length; j++ ) {
+                if ( wanted[ j ] && next && pageOfItem( next ) === wanted[ j ] ) {
+                    next = next.nextElementSibling;
+                } else {
+                    numberList.insertBefore( wanted[ j ] ? createNumberItem( wanted[ j ] ) : ellipsisItem.cloneNode( true ), next );
+                }
+            }
+        }
+
         function goTo( page ) {
             page    = Math.max( 1, Math.min( pages, page ) );
             current = page;
@@ -49,6 +119,7 @@
                 return parseInt( item.getAttribute( 'data-page' ), 10 ) === page;
             } );
 
+            updateNumbers( page );
             var numberBtns = nav.querySelectorAll( '.kstls-page-number' );
             for ( var i = 0; i < numberBtns.length; i++ ) {
                 var btn = numberBtns[ i ];
@@ -85,11 +156,7 @@
 
         var numberBtns = nav.querySelectorAll( '.kstls-page-number' );
         for ( var i = 0; i < numberBtns.length; i++ ) {
-            ( function( btn ) {
-                btn.addEventListener( 'click', function() {
-                    goTo( parseInt( btn.getAttribute( 'data-page' ), 10 ) );
-                } );
-            } )( numberBtns[ i ] );
+            bindNumber( numberBtns[ i ] );
         }
 
         if ( prevBtn ) {
