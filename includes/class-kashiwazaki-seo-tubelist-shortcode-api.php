@@ -86,60 +86,6 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Api {
     }
 
     /**
-     * プレイリスト内の動画IDリストを取得
-     */
-    public function get_playlist_video_ids( $playlist_id, $max = 50 ) {
-        $videos     = array();
-        $page_token = '';
-        $max        = max( 1, min( 200, (int) $max ) );
-
-        while ( count( $videos ) < $max ) {
-            $remaining = $max - count( $videos );
-            $page_size = min( 50, $remaining );
-
-            $params = array(
-                'part'       => 'snippet,contentDetails',
-                'playlistId' => $playlist_id,
-                'maxResults' => $page_size,
-            );
-            if ( $page_token ) {
-                $params['pageToken'] = $page_token;
-            }
-
-            $response = $this->request( 'playlistItems', $params );
-
-            if ( is_wp_error( $response ) ) {
-                return $response;
-            }
-
-            if ( empty( $response['items'] ) ) {
-                break;
-            }
-
-            foreach ( $response['items'] as $item ) {
-                if ( empty( $item['contentDetails']['videoId'] ) ) {
-                    continue;
-                }
-                $videos[] = array(
-                    'id'           => $item['contentDetails']['videoId'],
-                    'published_at' => isset( $item['contentDetails']['videoPublishedAt'] ) ? $item['contentDetails']['videoPublishedAt'] : ( isset( $item['snippet']['publishedAt'] ) ? $item['snippet']['publishedAt'] : '' ),
-                );
-
-                if ( count( $videos ) >= $max ) {
-                    break;
-                }
-            }
-
-            if ( empty( $response['nextPageToken'] ) ) {
-                break;
-            }
-            $page_token = $response['nextPageToken'];
-        }
-
-        return $videos;
-    }
-
-    /**
      * 動画ID群の詳細情報を取得
      */
     public function get_videos_details( $video_ids ) {
@@ -195,75 +141,86 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Api {
     }
 
     /**
-     * プレイリストの先頭から読み進め、種類（type）に合う動画の詳細を need 件まで集める
+     * 並べ替えと絞り込みに使う数だけを取得する（一度に 50 件まで）
      *
-     * 種類で絞ると、読んだ件数より表示できる件数が少なくなる。そこで 50 件ずつ読んでは
-     * 詳細を取り、足りなければ次の 50 件へ進む。読むのは先頭から scan_max 件まで。
-     * 同じ動画が何回登録されていても 1 回だけ数える。
+     * 表示に使う題名・説明文・サムネイルは含めず、応答を小さくする。
+     * 非公開・削除済みの動画は返らない。
      *
-     * @param string $playlist_id プレイリストID
-     * @param int    $need        集める件数
-     * @param string $type        'all'（両方）/ 'video'（ショート以外）/ 'shorts'（ショートだけ）
-     * @param int    $scan_max    先頭から読む件数の上限（1〜200）
-     * @return array|WP_Error 動画詳細の配列（プレイリストの並び順）
+     * @param array $video_ids 動画IDの配列（50 件まで）
+     * @return array|WP_Error 動画IDをキーにした配列（view_count / like_count / comment_count / duration_iso / width / height）。取得できない数は -1（再生回数は 0）
      */
-    public function collect_playlist_videos( $playlist_id, $need, $type, $scan_max = 200 ) {
-        $need       = max( 1, (int) $need );
-        $scan_max   = max( 1, min( 200, (int) $scan_max ) );
-        $collected  = array();
-        $seen       = array();
-        $page_token = '';
-        $read       = 0;
-
-        while ( count( $collected ) < $need && $read < $scan_max ) {
-            $page = $this->get_playlist_page( $playlist_id, min( 50, $scan_max - $read ), $page_token );
-            if ( is_wp_error( $page ) ) {
-                return $page;
-            }
-            if ( 0 === $page['read'] ) {
-                break;
-            }
-            $read += $page['read'];
-
-            $ids = array();
-            foreach ( $page['ids'] as $id ) {
-                if ( ! isset( $seen[ $id ] ) ) {
-                    $seen[ $id ] = true;
-                    $ids[]       = $id;
-                }
-            }
-
-            if ( ! empty( $ids ) ) {
-                $details = $this->get_videos_details( $ids );
-                if ( is_wp_error( $details ) ) {
-                    return $details;
-                }
-                foreach ( self::order_by_ids( $details, $ids ) as $video ) {
-                    if ( ! self::matches_type( $video, $type ) ) {
-                        continue;
-                    }
-                    $collected[] = $video;
-                    if ( count( $collected ) >= $need ) {
-                        break;
-                    }
-                }
-            }
-
-            if ( '' === $page['next'] ) {
-                break;
-            }
-            $page_token = $page['next'];
+    public function get_videos_stats( $video_ids ) {
+        if ( empty( $video_ids ) ) {
+            return array();
+        }
+        $response = $this->request( 'videos', array(
+            'part'      => 'contentDetails,statistics,player',
+            'fields'    => 'items(id,contentDetails/duration,statistics(viewCount,likeCount,commentCount),player(embedWidth,embedHeight))',
+            'id'        => implode( ',', $video_ids ),
+            'maxWidth'  => self::PLAYER_BOX,
+            'maxHeight' => self::PLAYER_BOX,
+        ) );
+        if ( is_wp_error( $response ) ) {
+            return $response;
         }
 
+        $stats = array();
+        if ( ! empty( $response['items'] ) && is_array( $response['items'] ) ) {
+            foreach ( $response['items'] as $item ) {
+                if ( empty( $item['id'] ) ) {
+                    continue;
+                }
+                $stats[ $item['id'] ] = array(
+                    'view_count'    => isset( $item['statistics']['viewCount'] ) ? (int) $item['statistics']['viewCount'] : 0,
+                    'like_count'    => isset( $item['statistics']['likeCount'] ) ? (int) $item['statistics']['likeCount'] : -1,
+                    'comment_count' => isset( $item['statistics']['commentCount'] ) ? (int) $item['statistics']['commentCount'] : -1,
+                    'duration_iso'  => isset( $item['contentDetails']['duration'] ) ? $item['contentDetails']['duration'] : '',
+                    'width'         => isset( $item['player']['embedWidth'] ) ? $item['player']['embedWidth'] : 0,
+                    'height'        => isset( $item['player']['embedHeight'] ) ? $item['player']['embedHeight'] : 0,
+                );
+            }
+        }
+        return $stats;
+    }
+
+    /**
+     * 動画IDの列の先頭から順に詳細を取り、種類（type）に合う動画を need 件集める（足りた時点でやめる）
+     *
+     * 途中に取得できない動画（非公開・削除済みになった動画）があれば、その分だけ後ろの動画で補う。
+     *
+     * @param array  $video_ids 動画IDの配列（重複なし）
+     * @param int    $need      集める件数
+     * @param string $type      'all'（両方）/ 'video'（ショート以外）/ 'shorts'（ショートだけ）
+     * @return array|WP_Error 動画詳細の配列（video_ids の順）
+     */
+    public function collect_in_order( $video_ids, $need, $type ) {
+        $need      = max( 1, (int) $need );
+        $collected = array();
+        $total     = count( $video_ids );
+        $offset    = 0;
+
+        while ( count( $collected ) < $need && $offset < $total ) {
+            $chunk   = array_slice( $video_ids, $offset, min( 50, $need - count( $collected ) ) );
+            $offset += count( $chunk );
+            $details = $this->get_videos_details( $chunk );
+            if ( is_wp_error( $details ) ) {
+                return $details;
+            }
+            foreach ( self::order_by_ids( $details, $chunk ) as $video ) {
+                if ( self::matches_type( $video, $type ) ) {
+                    $collected[] = $video;
+                }
+            }
+        }
         return $collected;
     }
 
     /**
      * プレイリストを 1 ページ（最大 50 件）読む
      *
-     * @return array|WP_Error array( 'ids' => 動画IDの配列, 'read' => 読んだ件数, 'next' => 次ページのトークン )
+     * @return array|WP_Error array( 'items' => array( 'id', 'published_at' ) の配列, 'read' => 読んだ件数, 'next' => 次ページのトークン（最後のページでは空） )
      */
-    private function get_playlist_page( $playlist_id, $page_size, $page_token ) {
+    public function get_playlist_page( $playlist_id, $page_size, $page_token ) {
         $params = array(
             'part'       => 'contentDetails',
             'playlistId' => $playlist_id,
@@ -279,17 +236,21 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Api {
         }
 
         $items = ( isset( $response['items'] ) && is_array( $response['items'] ) ) ? $response['items'] : array();
-        $ids   = array();
+        $rows  = array();
         foreach ( $items as $item ) {
             if ( ! empty( $item['contentDetails']['videoId'] ) ) {
-                $ids[] = $item['contentDetails']['videoId'];
+                // 動画の公開日時。見られない動画（非公開・削除済み）では返らない
+                $rows[] = array(
+                    'id'           => $item['contentDetails']['videoId'],
+                    'published_at' => isset( $item['contentDetails']['videoPublishedAt'] ) ? (string) $item['contentDetails']['videoPublishedAt'] : '',
+                );
             }
         }
 
         return array(
-            'ids'  => $ids,
-            'read' => count( $items ),
-            'next' => ! empty( $response['nextPageToken'] ) ? (string) $response['nextPageToken'] : '',
+            'items' => $rows,
+            'read'  => count( $items ),
+            'next'  => ! empty( $response['nextPageToken'] ) ? (string) $response['nextPageToken'] : '',
         );
     }
 

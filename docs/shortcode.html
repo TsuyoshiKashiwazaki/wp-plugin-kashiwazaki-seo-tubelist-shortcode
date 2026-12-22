@@ -11,7 +11,7 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">TubeList Shortcode</h2>
-            <span class="version">v1.0.3</span>
+            <span class="version">v1.0.4</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
@@ -96,13 +96,13 @@
                         <td><code>playlist</code></td>
                         <td>―</td>
                         <td><code>(PL|UU|FL|RD|OL|LL)...</code></td>
-                        <td>プレイリスト ID。チャンネルのアップロード一覧 (UU...) も指定可能。</td>
+                        <td>プレイリスト ID。チャンネルのアップロード一覧 (UU...) も指定可能。非公開のプレイリストや「高く評価した動画」(LL) など、本人しか見られないものは表示できません。</td>
                     </tr>
                     <tr>
                         <td><code>handle</code></td>
                         <td>―</td>
-                        <td><code>@[A-Za-z0-9._-]{3,30}</code></td>
-                        <td>@ ハンドル (例: <code>@MyChannel</code>)。内部で API がチャンネル ID に解決します。</td>
+                        <td><code>@</code> + 文字・数字・<code>_</code> <code>-</code> <code>.</code> <code>·</code> (30 文字まで)</td>
+                        <td>@ ハンドル (例: <code>@MyChannel</code>)。日本語などのハンドルも指定できます。ブラウザのアドレス欄からコピーした <code>%E3%81...</code> の形でもかまいません。内部で API がチャンネル ID に解決します。</td>
                     </tr>
                     <tr>
                         <td><code>video</code></td>
@@ -123,7 +123,7 @@
                         <td><code>count</code></td>
                         <td>12</td>
                         <td>1〜200</td>
-                        <td>取得する動画の最大件数。<code>type</code> で絞り込むときは、絞り込んだあとの件数です。</td>
+                        <td>表示する動画の件数。非公開・削除済みの動画は飛ばして数えます。<code>type</code> で絞り込むときは、絞り込んだあとの件数です。</td>
                     </tr>
                     <tr>
                         <td><code>type</code></td>
@@ -135,7 +135,7 @@
                         <td><code>order</code></td>
                         <td>newest</td>
                         <td>newest / oldest / popular / likes / comments / random / manual</td>
-                        <td>並び順。<code>newest</code> は新しい順、<code>oldest</code> は古い順、<code>popular</code> は再生数の多い順、<code>likes</code> はいいね数の多い順、<code>comments</code> はコメント数の多い順、<code>random</code> はランダムです。popular / likes / comments / random は count×3 (最大 200 件) を取得母数にしてから上位/抽選で count 件にします。manual は取得元の並び (video は記述順、playlist はプレイリストの並び順) を維持します。</td>
+                        <td>並び順。<code>newest</code> は新しい順、<code>oldest</code> は古い順、<code>popular</code> は再生数の多い順、<code>likes</code> はいいね数の多い順、<code>comments</code> はコメント数の多い順、<code>random</code> はランダム (表示のたびに選び直す) です。どれも、取得元の全部の動画の中から選びます。manual は取得元の並び (video は記述順、playlist はプレイリストの並び順) を維持します。</td>
                     </tr>
                     <tr>
                         <td><code>cache</code></td>
@@ -221,11 +221,20 @@
 
         <section>
             <h2>動作上の注意点</h2>
-            <div class="callout callout-warning">
-                <p><strong>popular / likes / comments / random は API 取得量が増えます。</strong> 並び替えのために <code>count×3</code> を取得するため、無料枠の消費が大きくなります。cache を長めに設定するか、十分な件数を取得する設計に変えてください。</p>
+            <div class="callout callout-note">
+                <p><strong>並び順は、取得元の全部の動画から選びます。</strong> <code>popular</code> / <code>likes</code> / <code>comments</code> / <code>oldest</code> / <code>random</code> は、チャンネルなら公開中の全部の動画、プレイリストなら登録された全部の動画が対象です。<code>newest</code> は、チャンネルでもプレイリストでも、公開日の新しい順です。<code>type</code> で種類を絞るときは、その種類の動画の中から選びます。<code>video</code> で動画を直接指定したときは、指定した動画の中から選びます。</p>
             </div>
             <div class="callout callout-note">
-                <p><strong>再生数順・いいね数順・コメント数順は、取得した中での順位です。</strong> 取得元の先頭から <code>count</code> の 3 倍 (最大 200 件) を取得し、その中で多い順に並べます。<code>count="10"</code> なら 30 件の中の上位 10 件です。チャンネル全体の順位ではありません。<code>type</code> で種類を絞るときは、先頭から 200 件までの範囲で、その種類の動画を <code>count</code> の 3 倍まで集めて並べます。<code>video</code> で動画を直接指定したときは、指定した動画の中で並べます。同じ動画が 2 回登録されたプレイリストでは、いいね数順・コメント数順は 1 回だけ並べます。</p>
+                <p><strong>動画が 500 本を超えるときは、続きを裏で読み込みます。</strong> 500 本までは、表示のときに全部を読みます (通信が遅いときは、約 8 秒で読めた分まで)。それより多い分は、WordPress の定期処理 (WP-Cron) が続きを読みます。6,000 本で数分が目安です。定期処理はサイトに訪問があったときに動くため、訪問の少ないサイトではもっとかかります。読み終わるまでは、そこまでに読めた動画の中から選び、ログイン中の編集できる人にだけ「いま何件目まで」を知らせます。訪問者には表示しません。</p>
+            </div>
+            <div class="callout callout-note">
+                <p><strong>500 本を超える取得元の順位は、1 日 1 回新しくなります。</strong> 裏で読み終わった一覧は 1 日 1 回読み直します。その間の順位は、最大で約 1 日前の再生回数・いいね数・コメント数で決まります (いちばん新しい 50 件は、取得のたびに読みます)。YouTube Data API が返すのは、チャンネルの新しいほうから 20,000 本までです。それより多いチャンネルでは、その 20,000 本の中から選びます。</p>
+            </div>
+            <div class="callout callout-note">
+                <p><strong>同じ動画は 1 回だけ並べます。</strong> プレイリストに同じ動画が 2 回登録されていても、1 回だけです。</p>
+            </div>
+            <div class="callout callout-note">
+                <p><strong>ランダムは、表示のたびに選び直します。</strong> 全部の動画から選んだ候補 (50〜200 件) を保存しておき、その中から表示のたびに選びます。YouTube への問い合わせは増えません。候補は <code>cache</code> の時間ごとに選び直します。ページ全体をキャッシュするプラグインや CDN を使っているサイトでは、そのキャッシュが切れるまで同じ動画が表示されます。</p>
             </div>
             <div class="callout callout-note">
                 <p><strong>いいね数・コメント数を取得できない動画は最後に並びます。</strong> いいね数を公開していない動画や、コメントを受け付けていない動画は、数を取得できないため、0 件の動画より後ろになります。一覧から外れることはありませんが、<code>count</code> の件数に入らなければ表示されません。</p>
@@ -234,7 +243,7 @@
                 <p><strong>ショートの見分け方。</strong> YouTube Data API にはショートかどうかを示す項目が無いため、YouTube ヘルプ「<a href="https://support.google.com/youtube/answer/15424877" target="_blank" rel="noopener">3 分間の YouTube ショートについて</a>」の分類 (正方形か縦長で 3 分以内。2024 年 10 月 15 日より前の動画は 1 分以内) に合わせて、動画の縦横比と長さで判定します。縦横比が分からない動画と、配信予定・配信中の動画はショートとみなしません。日付は YouTube の公開日で判定します。公式アーティスト チャンネルは 3 分のショートの扱いが 2025 年 12 月 8 日からのため、それより前に公開された 1〜3 分の縦長の動画は、YouTube 上の分類と食い違うことがあります。</p>
             </div>
             <div class="callout callout-warning">
-                <p><strong>type で絞り込むと API 取得量が増えることがあります。</strong> <code>channel</code>・<code>handle</code>・<code>playlist</code> から絞り込むときは、絞り込んだあとに必要な件数 (popular / likes / comments / random は count の 3 倍) がそろうまで、先頭から最大 50 件ずつ読み進めます (チャンネルは新しい方から、プレイリストは並んでいる順。50 件ごとに約 2 ユニット、最大 200 件まで)。200 件の中に count 件見つからなければ、見つかった分だけを表示します。<code>video</code> で動画を直接指定したときは、指定した動画の中から探します。</p>
+                <p><strong>全部の動画を読む並び順は、API の枠を多く使います。</strong> 50 件ごとに約 2 ユニットです。500 本のチャンネルなら 1 回の取得で約 20 ユニット、6,000 本のチャンネルなら 1 日 1 回の読み直しに約 240 ユニットです (無料の枠は 1 日 10,000 ユニット)。<code>cache</code> を長くすると減らせます。チャンネルの <code>newest</code> と、<code>manual</code> は、必要な件数がそろった時点で読むのをやめます。<code>type</code> で絞り込むときも同じで、<code>count</code> 件そろうか最後の動画まで探します。</p>
             </div>
             <div class="callout callout-note">
                 <p><strong>per_page は count を超えません。</strong> <code>count="6" per_page="12"</code> と指定しても、内部で <code>per_page = min(count, per_page) = 6</code> として扱われます。</p>
@@ -251,7 +260,7 @@
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
-            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.3</p>
+            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.4</p>
         </footer>
     </main>
 

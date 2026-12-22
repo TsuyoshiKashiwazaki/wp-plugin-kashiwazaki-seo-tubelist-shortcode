@@ -11,7 +11,7 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">TubeList Shortcode</h2>
-            <span class="version">v1.0.3</span>
+            <span class="version">v1.0.4</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
@@ -178,11 +178,11 @@
         <section>
             <h2>パフォーマンス機能</h2>
             <ul>
-                <li><strong>filemtime cache busting</strong>: CSS / JS の URL に <code>?ver=1.0.3.&lt;filemtime&gt;</code> を付与。ファイル更新時に CDN キャッシュが即座に切り替わります</li>
+                <li><strong>filemtime cache busting</strong>: CSS / JS の URL に <code>?ver=1.0.4.&lt;filemtime&gt;</code> を付与。ファイル更新時に CDN キャッシュが即座に切り替わります</li>
                 <li><strong>FOUC 防止</strong>: 本文にショートコードが検出された場合、<code>wp_head</code> 段階で CSS を先行 enqueue</li>
                 <li><strong>初回バッチ eager</strong>: per_page 件目までのサムネは <code>loading="eager"</code> + <code>fetchpriority="high"</code> で LCP 改善</li>
                 <li><strong>後続 lazy</strong>: per_page 件目以降は <code>loading="lazy"</code> + <code>decoding="async"</code></li>
-                <li><strong>transient キャッシュ</strong>: 取得元 + 件数 + 並び順 + 動画の種類 + プラグインのバージョンの組み合わせを MD5 キーで保持 (デフォルト 3600 秒)</li>
+                <li><strong>transient キャッシュ</strong>: 取得元 + 件数 + 並び順 + 動画の種類 + プラグインのバージョン + クリアするたびに新しくなる印の組み合わせを MD5 キーで保持 (デフォルト 3600 秒)</li>
             </ul>
         </section>
 
@@ -193,7 +193,7 @@
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
-            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.3</p>
+            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.4</p>
         </footer>
     </main>
 

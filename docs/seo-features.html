@@ -11,7 +11,7 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">TubeList Shortcode</h2>
-            <span class="version">v1.0.3</span>
+            <span class="version">v1.0.4</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
@@ -47,7 +47,6 @@
         "@type": "VideoObject",
         "name": "動画タイトル",
         "thumbnailUrl": "https://i.ytimg.com/vi/.../maxresdefault.jpg",
-        "contentUrl": "https://www.youtube.com/watch?v=...",
         "embedUrl": "https://www.youtube.com/embed/...",
         "uploadDate": "2026-04-01T09:00:00Z",
         "description": "動画の説明 (最大 5000 文字)",
@@ -72,7 +71,6 @@
                 <tbody>
                     <tr><td><code>name</code></td><td>snippet.title</td><td>動画タイトル</td></tr>
                     <tr><td><code>thumbnailUrl</code></td><td>snippet.thumbnails</td><td>maxres → standard → high → medium → default の順で最高解像度を選択</td></tr>
-                    <tr><td><code>contentUrl</code></td><td>video ID から組立</td><td><code>youtube.com/watch?v=...</code></td></tr>
                     <tr><td><code>embedUrl</code></td><td>video ID から組立</td><td><code>youtube.com/embed/...</code></td></tr>
                     <tr><td><code>uploadDate</code></td><td>snippet.publishedAt</td><td>ISO 8601 形式 (例: <code>2026-05-19T12:34:56Z</code>)</td></tr>
                     <tr><td><code>description</code></td><td>snippet.description</td><td>mb_substr で最大 5000 文字に切り詰め</td></tr>
@@ -137,14 +135,14 @@
                 <li>外側 wrapper: <code>&lt;div role="region" aria-label="動画一覧"&gt;</code></li>
                 <li>動画リスト: <code>&lt;ul class="kstls-grid"&gt;&lt;li class="kstls-item"&gt;</code></li>
                 <li>動画タイトル: <code>&lt;h2&gt;〜&lt;h6&gt;</code> (heading_level 属性で制御)</li>
-                <li>公開日: <code>&lt;time datetime="YYYY-MM-DD"&gt;</code></li>
+                <li>公開日: <code>&lt;time datetime="YYYY-MM-DD"&gt;</code> (画面の日付と同じ、サイトのタイムゾーンでの日付)</li>
                 <li>ページネーション: <code>&lt;nav aria-label="ページ送り"&gt;</code></li>
             </ul>
 
             <h3>キャッシュとレスポンス時間</h3>
             <ul>
                 <li>YouTube API レスポンスを transient で保持 (デフォルト 3600 秒)</li>
-                <li>同一ショートコード呼び出しは DB 1 クエリで完結 → サーバー応答時間 (TTFB) を短縮</li>
+                <li>キャッシュがある間は YouTube へ問い合わせずに表示 → サーバー応答時間 (TTFB) を短縮</li>
                 <li>API キー変更時はキャッシュを自動全消去 → 表示不整合を防止</li>
             </ul>
         </section>
@@ -181,7 +179,7 @@
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛 (Tsuyoshi Kashiwazaki)</a></p>
-            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.3</p>
+            <p>プラグイン: Kashiwazaki SEO TubeList Shortcode v1.0.4</p>
         </footer>
     </main>
 

@@ -19,16 +19,28 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
     const ORDERS = array( 'newest', 'oldest', 'popular', 'likes', 'comments', 'random', 'manual' );
 
     /**
-     * 表示件数より多く（count×3 件）取得した中から選ぶ並び順
+     * 取得元の全部の動画から選ぶ並び順。同じ動画は 1 回だけ出す
      */
-    const WIDE_POOL_ORDERS = array( 'popular', 'likes', 'comments', 'random' );
+    const ALL_POOL_ORDERS = array( 'oldest', 'popular', 'likes', 'comments', 'random' );
 
     /**
-     * 数の多い順に並べ、同じ動画を 1 回だけ出す並び順
+     * order="random" で保存しておく候補の件数の下限と上限（表示のたびに、この中から選び直す）。
+     * 詳細は 1 回の API で 50 件まで取れるため、50 件までは候補を増やしても API の回数は変わらない
      */
-    const COUNT_ORDERS = array( 'likes', 'comments' );
+    const RANDOM_POOL_MIN = 50;
+    const RANDOM_POOL_MAX = 200;
+
+    /**
+     * 取得元の動画が多く、まだ全部を読み終わっていないときの結果をキャッシュする秒数の上限
+     */
+    const PARTIAL_CACHE_SECONDS = 300;
 
     private static $instance = null;
+
+    /**
+     * fetch_videos() が全部を読み終わる前の結果を返したとき、そこまでに読んだ件数（読み終わっていれば 0）
+     */
+    private $partial = 0;
 
     public static function get_instance() {
         if ( null === self::$instance ) {
@@ -74,21 +86,25 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
 
         $channel        = sanitize_text_field( $atts['channel'] );
         $playlist       = sanitize_text_field( $atts['playlist'] );
-        $handle         = sanitize_text_field( $atts['handle'] );
+        // ブラウザからコピーしたハンドルは、日本語などの文字が %E3%81%82 の形になっている。
+        // sanitize_text_field() はその形の文字を消すため、先に元の文字へ戻す
+        $handle         = sanitize_text_field( rawurldecode( $atts['handle'] ) );
         $video          = sanitize_text_field( $atts['video'] );
         $count          = max( 1, min( 200, (int) $atts['count'] ) );
         $cols           = max( 1, min( 8, (int) $atts['cols'] ) );
-        $order          = in_array( $atts['order'], self::ORDERS, true ) ? $atts['order'] : 'newest';
+        $order          = strtolower( trim( (string) $atts['order'] ) );
+        $order          = in_array( $order, self::ORDERS, true ) ? $order : 'newest';
         $type           = $this->parse_type( $atts['type'] );
         $show           = $this->parse_show_field( $atts['show'] );
         $cache          = max( 0, (int) $atts['cache'] );
         $excerpt_length = max( 0, (int) $atts['excerpt_length'] );
-        $mode           = in_array( $atts['mode'], array( 'grid', 'paginate', 'loadmore', 'carousel' ), true ) ? $atts['mode'] : 'grid';
+        $mode           = strtolower( trim( (string) $atts['mode'] ) );
+        $mode           = in_array( $mode, array( 'grid', 'paginate', 'loadmore', 'carousel' ), true ) ? $mode : 'grid';
         $per_page       = max( 1, min( $count, (int) $atts['per_page'] ) );
         $heading_level  = max( 2, min( 6, (int) $atts['heading_level'] ) );
         $title_lines    = max( 1, min( 6, (int) $atts['title_lines'] ) );
         $date_format    = sanitize_text_field( $atts['date_format'] );
-        $jsonld_enable  = in_array( strtolower( $atts['jsonld'] ), array( 'yes', '1', 'true' ), true );
+        $jsonld_enable  = in_array( strtolower( trim( (string) $atts['jsonld'] ) ), array( 'yes', '1', 'true' ), true );
 
         // F2: 取得元の優先順位は video > playlist > handle > channel。
         // video が指定された場合は他取得元を無視するため、それらの形式チェックも行わない
@@ -124,7 +140,8 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
         }
         if ( ! empty( $handle ) ) {
             $handle = '@' . ltrim( $handle, '@' );
-            if ( ! preg_match( '/^@[A-Za-z0-9._-]{3,30}$/', $handle ) ) {
+            // 日本語など、英数字以外の文字のハンドルもある（漢字・ハングルは 1 文字から）。記号は _ - . · だけ
+            if ( ! preg_match( '/^@[\p{L}\p{M}\p{N}._\x{00B7}-]{1,30}$/u', $handle ) ) {
                 return $this->error_message( __( 'ハンドルの形式が不正です。@ で始まる識別子を指定してください。', 'kashiwazaki-seo-tubelist-shortcode' ) );
             }
         }
@@ -148,9 +165,12 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
             'type'     => $type,
             // 取得や並べ方が変わった更新のあとに、前のバージョンが作った結果を使わない
             'version'  => KSTLS_VERSION,
+            // 「キャッシュをすべてクリア」で新しくなる印
+            'generation' => get_option( KSTLS_GENERATION_KEY, '' ),
         ) ) );
 
-        $videos = false;
+        $this->partial = 0;
+        $videos        = false;
         if ( $cache > 0 ) {
             $videos = $this->read_cache( $cache_key );
         }
@@ -161,12 +181,19 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
                 return $this->error_message( $videos->get_error_message() );
             }
             if ( $cache > 0 ) {
-                $this->write_cache( $cache_key, $videos, $cache );
+                $this->write_cache( $cache_key, $videos, $this->partial > 0 ? min( $cache, self::PARTIAL_CACHE_SECONDS ) : $cache );
             }
         }
 
+        // ランダムは、保存した候補の中から表示のたびに選び直す（API は呼ばない）
+        if ( 'random' === $order ) {
+            shuffle( $videos );
+            $videos = array_slice( $videos, 0, $count );
+        }
+
+        $notice = $this->partial > 0 ? $this->partial_notice( $this->partial ) : '';
         if ( empty( $videos ) ) {
-            return $this->error_message( __( '表示する動画がありません。', 'kashiwazaki-seo-tubelist-shortcode' ) );
+            return $notice . $this->error_message( __( '表示する動画がありません。', 'kashiwazaki-seo-tubelist-shortcode' ) );
         }
 
         wp_enqueue_style( 'kashiwazaki-seo-tubelist-shortcode' );
@@ -174,7 +201,7 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
             wp_enqueue_script( 'kashiwazaki-seo-tubelist-shortcode' );
         }
 
-        $html = $this->build_html(
+        $html = $notice . $this->build_html(
             $videos,
             $cols,
             $show,
@@ -199,12 +226,13 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
      * @return array|false 動画の配列。キャッシュが無ければ false
      */
     private function read_cache( $cache_key ) {
-        $cached = get_transient( $cache_key );
-        if ( is_string( $cached ) ) {
-            $decoded = json_decode( $cached, true );
-            return is_array( $decoded ) ? $decoded : false;
+        $cached  = get_transient( $cache_key );
+        $decoded = is_string( $cached ) ? json_decode( $cached, true ) : null;
+        if ( ! is_array( $decoded ) || ! isset( $decoded['videos'] ) || ! is_array( $decoded['videos'] ) ) {
+            return false;
         }
-        return is_array( $cached ) ? $cached : false;
+        $this->partial = isset( $decoded['partial'] ) ? (int) $decoded['partial'] : 0;
+        return $decoded['videos'];
     }
 
     /**
@@ -215,7 +243,10 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
      * JSON にすると 4 バイト文字は \uXXXX の形の ASCII 文字になるため、どの文字コードでも保存できる。
      */
     private function write_cache( $cache_key, $videos, $cache ) {
-        $json = wp_json_encode( $videos );
+        $json = wp_json_encode( array(
+            'videos'  => $videos,
+            'partial' => $this->partial,
+        ) );
         if ( false !== $json ) {
             set_transient( $cache_key, $json, $cache );
         }
@@ -236,6 +267,9 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
             // videos.list の返却順は保証されないため、属性の記述順に並べ直す
             $videos = $this->reorder_by_ids( $videos, $video_ids );
             $videos = $this->filter_by_type( $videos, $type );
+            if ( 'random' === $order ) {
+                return $videos; // render() が表示のたびに count 件を選ぶ
+            }
             $videos = $this->sort_videos( $videos, $order );
             return array_slice( $videos, 0, $count );
         }
@@ -258,45 +292,33 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
             }
         }
 
-        // 種類（type）で絞るときは、絞ったあとに必要な件数がそろうまで先頭から読み進める
-        // （読むのは先頭から 200 件まで。人気順・いいね数順・コメント数順・ランダムは count×3 件を母数にする）。
-        // いいね数順・コメント数順は、同じ動画が 2 回登録されたプレイリストでも 1 回だけ並べるため、種類によらずここを通す
-        if ( 'all' !== $type || in_array( $order, self::COUNT_ORDERS, true ) ) {
-            $need   = ( in_array( $order, self::WIDE_POOL_ORDERS, true ) )
-                ? min( 200, max( $count * 3, $count ) )
-                : $count;
-            $videos = $api->collect_playlist_videos( $playlist_id, $need, $type, 200 );
-            if ( is_wp_error( $videos ) ) {
-                return $videos;
-            }
-            $videos = $this->sort_videos( $videos, $order );
-            return array_slice( $videos, 0, $count );
-        }
+        // 再生回数・いいね数・コメント数の多い順・古い順・ランダムは、取得元の全部の動画から選ぶ。
+        // 新しい順は、チャンネルのアップロード一覧（UU + 22 文字）なら新しい順に並んでいるので先頭から読めばよく、
+        // それ以外のプレイリストでは全部の動画から選ぶ
+        $from_all = in_array( $order, self::ALL_POOL_ORDERS, true )
+            || ( 'newest' === $order && ! preg_match( '/^UU[A-Za-z0-9_-]{22}$/', $playlist_id ) );
 
-        // 人気順・ランダムは取得母数を増やす
-        $fetch_count = ( in_array( $order, self::WIDE_POOL_ORDERS, true ) )
-            ? min( 200, max( $count * 3, $count ) )
-            : $count;
-        $items = $api->get_playlist_video_ids( $playlist_id, $fetch_count );
-        if ( is_wp_error( $items ) ) {
-            return $items;
+        if ( $from_all ) {
+            $list = Kashiwazaki_SEO_TubeList_Shortcode_Index::get( $api, $playlist_id );
+        } else {
+            // 取得元の並びのまま、見られる動画が count 件そろうか最後の動画まで探す
+            $list = Kashiwazaki_SEO_TubeList_Shortcode_Index::find( $api, $playlist_id, $count, $type );
         }
-
-        if ( empty( $items ) ) {
-            return array();
+        if ( is_wp_error( $list ) ) {
+            return $list;
         }
+        $this->partial = $list['partial'];
 
-        $video_ids = wp_list_pluck( $items, 'id' );
-        $videos    = $api->get_videos_details( $video_ids );
+        $ids  = $from_all ? Kashiwazaki_SEO_TubeList_Shortcode_Index::rank( $list['rows'], $order, $type ) : $list['ids'];
+        $need = $count;
+        if ( 'random' === $order ) {
+            $need = max( $count, min( self::RANDOM_POOL_MAX, max( self::RANDOM_POOL_MIN, (int) ceil( $count * 2 / 50 ) * 50 ) ) );
+        }
+        $videos = $api->collect_in_order( $ids, $need, $type );
         if ( is_wp_error( $videos ) ) {
             return $videos;
         }
-        // videos.list の返却順は保証されないため、プレイリストの順に並べ直す
-        $videos = $this->reorder_by_ids( $videos, $video_ids );
-
-        $videos = $this->sort_videos( $videos, $order );
-
-        return array_slice( $videos, 0, $count );
+        return $this->sort_videos( $videos, $order );
     }
 
     /**
@@ -305,17 +327,10 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
     private function sort_videos( $videos, $order ) {
         switch ( $order ) {
             case 'oldest':
-                usort( $videos, function( $a, $b ) {
-                    return strcmp( $a['published_at'], $b['published_at'] );
-                } );
+                $videos = $this->sort_by_published( $videos, false );
                 break;
             case 'popular':
-                usort( $videos, function( $a, $b ) {
-                    if ( $a['view_count'] === $b['view_count'] ) {
-                        return 0;
-                    }
-                    return ( $a['view_count'] < $b['view_count'] ) ? 1 : -1;
-                } );
+                $videos = $this->sort_by_count( $videos, 'view_count' );
                 break;
             case 'likes':
                 $videos = $this->sort_by_count( $videos, 'like_count' );
@@ -324,16 +339,14 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
                 $videos = $this->sort_by_count( $videos, 'comment_count' );
                 break;
             case 'random':
-                shuffle( $videos );
+                // render() が表示のたびに並べ替える
                 break;
             case 'manual':
                 // 取得元の並び順（video は記述順、playlist はプレイリストの並び順）を維持
                 break;
             case 'newest':
             default:
-                usort( $videos, function( $a, $b ) {
-                    return strcmp( $b['published_at'], $a['published_at'] );
-                } );
+                $videos = $this->sort_by_published( $videos, true );
                 break;
         }
         return $videos;
@@ -346,7 +359,7 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
      * （PHP 8.0 より前の usort() は同じ値の並びを保たないため、元の位置を比べる）。
      *
      * @param array  $videos 動画の配列
-     * @param string $key    'like_count' または 'comment_count'
+     * @param string $key    'view_count' / 'like_count' / 'comment_count'
      * @return array
      */
     private function sort_by_count( $videos, $key ) {
@@ -361,6 +374,38 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
         usort( $rows, function( $a, $b ) {
             if ( $a['count'] !== $b['count'] ) {
                 return ( $a['count'] < $b['count'] ) ? 1 : -1;
+            }
+            return $a['position'] - $b['position'];
+        } );
+        return array_column( $rows, 'video' );
+    }
+
+    /**
+     * 公開日の順に並べる（公開日が分からない動画は後ろ。同じ日時は元の並びのまま）
+     *
+     * @param array $videos       動画の配列
+     * @param bool  $newest_first true なら新しい順、false なら古い順
+     * @return array
+     */
+    private function sort_by_published( $videos, $newest_first ) {
+        $rows = array();
+        foreach ( array_values( $videos ) as $position => $video ) {
+            $rows[] = array(
+                'published' => isset( $video['published_at'] ) ? (string) $video['published_at'] : '',
+                'position'  => $position,
+                'video'     => $video,
+            );
+        }
+        usort( $rows, function( $a, $b ) use ( $newest_first ) {
+            if ( $a['published'] !== $b['published'] ) {
+                if ( '' === $a['published'] ) {
+                    return 1;
+                }
+                if ( '' === $b['published'] ) {
+                    return -1;
+                }
+                $compared = strcmp( $a['published'], $b['published'] );
+                return $newest_first ? -$compared : $compared;
             }
             return $a['position'] - $b['position'];
         } );
@@ -707,11 +752,14 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
                 // F10: 属性で date_format 上書き可
                 $fmt = ! empty( $date_format ) ? $date_format : get_option( 'date_format' );
                 if ( function_exists( 'wp_date' ) ) {
-                    $display = wp_date( $fmt, $timestamp );
+                    $display   = wp_date( $fmt, $timestamp );
+                    $date_attr = wp_date( 'Y-m-d', $timestamp );
                 } else {
-                    $display = date_i18n( $fmt, $timestamp + ( (int) get_option( 'gmt_offset', 0 ) * HOUR_IN_SECONDS ) );
+                    $local     = $timestamp + (int) ( (float) get_option( 'gmt_offset', 0 ) * HOUR_IN_SECONDS );
+                    $display   = date_i18n( $fmt, $local );
+                    $date_attr = gmdate( 'Y-m-d', $local );
                 }
-                $sub_parts[] = '<time class="kstls-date" datetime="' . esc_attr( gmdate( 'Y-m-d', $timestamp ) ) . '">' . esc_html( $display ) . '</time>';
+                $sub_parts[] = '<time class="kstls-date" datetime="' . esc_attr( $date_attr ) . '">' . esc_html( $display ) . '</time>';
             }
         }
         if ( in_array( 'views', $show, true ) && isset( $video['view_count'] ) ) {
@@ -764,7 +812,6 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
                 '@type'        => 'VideoObject',
                 'name'         => isset( $video['title'] ) ? $video['title'] : '',
                 'thumbnailUrl' => isset( $video['thumbnail'] ) ? $video['thumbnail'] : '',
-                'contentUrl'   => 'https://www.youtube.com/watch?v=' . rawurlencode( $video['id'] ),
                 'embedUrl'     => 'https://www.youtube.com/embed/' . rawurlencode( $video['id'] ),
             );
             if ( ! empty( $video['published_at'] ) ) {
@@ -869,6 +916,21 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Shortcode {
             return $text;
         }
         return substr( $text, 0, $length ) . '…';
+    }
+
+    /**
+     * 動画が多い取得元で、まだ全部を読み終わっていないことを編集者にだけ知らせる
+     */
+    private function partial_notice( $read ) {
+        if ( ! current_user_can( 'edit_posts' ) ) {
+            return '';
+        }
+        $message = sprintf(
+            /* translators: %s: 読み終わった動画の件数 */
+            __( '動画が多いため、続きを裏で読み込んでいます（いま %s 件目まで）。読み終わるまでは、そこまでの動画の中から選んで表示します。この知らせは編集者にだけ表示されます。', 'kashiwazaki-seo-tubelist-shortcode' ),
+            number_format_i18n( $read )
+        );
+        return '<div class="kstls-notice" style="padding:8px 12px;border:1px solid #c3c4c7;background:#fff;color:#3c3c3c;">' . esc_html( $message ) . '</div>';
     }
 
     /**

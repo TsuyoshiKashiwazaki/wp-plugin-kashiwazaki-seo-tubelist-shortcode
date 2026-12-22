@@ -4,6 +4,31 @@
 
 形式は [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) に準拠し、バージョニングは [Semantic Versioning](https://semver.org/lang/ja/) に従います。
 
+## [1.0.4] - 2026-12-22
+
+### Added
+
+- 動画が 500 本を超えるチャンネル・プレイリストでは、続きを WordPress の定期処理（WP-Cron）で裏で読む仕組みを追加。読み終わるまでは、そこまでに読めた動画の中から選び、編集できる人にだけ、いま何件目まで読んだかを知らせる。読み終わった一覧は 1 日 1 回読み直す
+
+### Changed
+
+- `order="random"` は、表示のたびに選び直す。候補（50〜200 件）を保存しておいて選ぶため、YouTube への問い合わせは増えない。候補は `cache` の時間ごとに、全部の動画から選び直す
+- 並び順の `popular` / `likes` / `comments` / `oldest` / `random` と、プレイリストの `newest` は、全部の動画を読むため、API の枠を 50 本ごとに約 2 ユニット使う（500 本のチャンネルで 1 回の取得あたり約 20 ユニット）
+- プレイリストの同じ動画は、どの並び順でも 1 回だけ並べる。`order="manual"` で、同じ動画を 2 回出すためにプレイリストへ 2 回登録していた場合も、1 回だけになる
+
+### Fixed
+
+- `popular` / `likes` / `comments` / `random` が、取得元の先頭から `count` の 3 倍（最大 200 件）の中からしか選んでいなかったのを修正。取得元の全部の動画から選ぶ
+- `oldest` が、取得元の先頭から `count` 件を古い順に並べ替えただけだったのを修正。全部の動画の中で古いものから並べる
+- `type` で種類を絞るとき、先頭から 200 件までしか探さなかったのを修正。`count` 件そろうか最後の動画まで探す
+- プレイリストの `newest` が、先頭から `count` 件を新しい順に並べ替えただけだったのを修正。プレイリスト全体の中で新しいものから並べる
+- 非公開・削除済みの動画があると、その分だけ表示する件数が `count` より少なくなるのを修正
+- `order` / `mode` を大文字で書いたり、`order` / `mode` / `jsonld` の値の前後に空白が入ったりすると、指定が無視されて既定の動きになるのを修正
+- 日本語などのハンドルが「形式が不正」になるのを修正。ブラウザからコピーした `%E3%81...` の形のハンドルにも対応
+- 日付の HTML の `datetime` が世界標準時の日付になり、画面の日付と 1 日ずれることがあったのを修正
+- JSON-LD の `contentUrl` に視聴ページの URL を入れていたのを修正（`contentUrl` は動画ファイルの URL を入れる項目のため出力しない。`embedUrl` は今までどおり）
+- Redis などの永続オブジェクトキャッシュを使うサイトで、「キャッシュをすべてクリア」を押しても前の一覧が残るのを修正
+
 ## [1.0.3] - 2026-12-21
 
 ### Added
@@ -118,6 +143,7 @@
 - `uninstall.php`: オプション + transient の完全削除（マルチサイト対応）
 - マニュアル `docs/` 一式（HTML 7 ページ + スクリーンショット 14 枚 + メインビジュアル + 図解 2 枚）
 
+[1.0.4]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-tubelist-shortcode/releases/tag/v1.0.4
 [1.0.3]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-tubelist-shortcode/releases/tag/v1.0.3
 [1.0.2]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-tubelist-shortcode/releases/tag/v1.0.2
 [1.0.1]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-tubelist-shortcode/releases/tag/v1.0.1

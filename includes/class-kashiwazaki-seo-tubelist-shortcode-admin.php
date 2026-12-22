@@ -389,12 +389,12 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Admin {
                 <tr>
                     <td><code>playlist</code></td>
                     <td>―</td>
-                    <td><?php esc_html_e( 'プレイリストID（PL / UU / FL 等で始まる文字列）。複数取得元の同時指定時は video > playlist > handle > channel の優先順で1つ採用。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
+                    <td><?php esc_html_e( 'プレイリストID（PL / UU 等で始まる文字列）。非公開のものは表示できません。複数取得元の同時指定時は video > playlist > handle > channel の優先順で1つ採用。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
                 </tr>
                 <tr>
                     <td><code>handle</code></td>
                     <td>―</td>
-                    <td><?php esc_html_e( 'ハンドル（例: @MyChannel）。API で内部的にチャンネルIDへ解決。複数取得元の同時指定時は video > playlist > handle > channel の優先順で1つ採用。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
+                    <td><?php esc_html_e( 'ハンドル（例: @MyChannel）。日本語などのハンドルも指定できます。API で内部的にチャンネルIDへ解決。複数取得元の同時指定時は video > playlist > handle > channel の優先順で1つ採用。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
                 </tr>
                 <tr>
                     <td><code>video</code></td>
@@ -404,12 +404,12 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Admin {
                 <tr>
                     <td><code>count</code></td>
                     <td>12</td>
-                    <td><?php esc_html_e( '取得する動画数（1〜200）。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
+                    <td><?php esc_html_e( '表示する動画数（1〜200）。非公開・削除済みの動画は飛ばして数えます。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
                 </tr>
                 <tr>
                     <td><code>type</code></td>
                     <td>all</td>
-                    <td><?php esc_html_e( '表示する動画の種類。all（両方）/ video（ショート以外の動画だけ）/ shorts（ショートだけ）。正方形か縦長で 3 分以内（2024年10月15日より前の動画は 1 分以内）をショートとみなし、サムネイルの左上に「ショート」の目印を付けます。絞り込むときは、取得元の先頭から 200 件（video で直接指定したときは、指定した動画）の中から count 件を探します。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
+                    <td><?php esc_html_e( '表示する動画の種類。all（両方）/ video（ショート以外の動画だけ）/ shorts（ショートだけ）。正方形か縦長で 3 分以内（2024年10月15日より前の動画は 1 分以内）をショートとみなし、サムネイルの左上に「ショート」の目印を付けます。絞り込むときは、count 件そろうか最後の動画まで探します。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
                 </tr>
                 <tr>
                     <td><code>mode</code></td>
@@ -429,7 +429,7 @@ class Kashiwazaki_SEO_TubeList_Shortcode_Admin {
                 <tr>
                     <td><code>order</code></td>
                     <td>newest</td>
-                    <td><?php esc_html_e( '並び順。newest / oldest / popular / likes / comments / random / manual。popular は再生数順、likes はいいね数順、comments はコメント数順（どれも count×3 件（最大 200 件）を取得した中での多い順。いいね数・コメント数を取得できない動画は最後）。manual は取得元の並び（video は記述順、playlist はプレイリストの並び順）を維持。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
+                    <td><?php esc_html_e( '並び順。newest（新しい順）/ oldest（古い順）/ popular（再生数の多い順）/ likes（いいね数の多い順）/ comments（コメント数の多い順）/ random（ランダム。表示のたびに選び直す）/ manual。どれも取得元の全部の動画から選びます。動画が 500 本を超えるときは続きを裏で読み込み、読み終わるまでは読めた分の中から選びます。いいね数・コメント数を取得できない動画は最後。manual は取得元の並び（video は記述順、playlist はプレイリストの並び順）を維持。', 'kashiwazaki-seo-tubelist-shortcode' ); ?></td>
                 </tr>
                 <tr>
                     <td><code>show</code></td>

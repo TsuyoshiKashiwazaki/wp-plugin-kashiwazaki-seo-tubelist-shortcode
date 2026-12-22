@@ -3,7 +3,7 @@
  * Plugin Name: Kashiwazaki SEO TubeList Shortcode
  * Plugin URI: https://www.tsuyoshikashiwazaki.jp
  * Description: YouTubeのチャンネルIDまたはプレイリストIDを指定し、固定ページや投稿内にレスポンシブな動画一覧グリッドをショートコード [ks_tubelist] で表示するプラグイン。YouTube Data API v3 を使用し、結果は transient でキャッシュします。
- * Version: 1.0.3
+ * Version: 1.0.4
  * Author: 柏崎剛 (Tsuyoshi Kashiwazaki)
  * Author URI: https://www.tsuyoshikashiwazaki.jp/profile/
  * License: GPL v2 or later
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'KSTLS_VERSION', '1.0.3' );
+define( 'KSTLS_VERSION', '1.0.4' );
 define( 'KSTLS_PLUGIN_FILE', __FILE__ );
 define( 'KSTLS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KSTLS_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -24,6 +24,7 @@ define( 'KSTLS_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 define( 'KSTLS_MENU_SLUG', 'kashiwazaki-seo-tubelist-shortcode' );
 define( 'KSTLS_OPTION_KEY', 'kashiwazaki_seo_tubelist_shortcode_settings' );
 define( 'KSTLS_TRANSIENT_PREFIX', 'kstls_cache_' );
+define( 'KSTLS_GENERATION_KEY', 'kashiwazaki_seo_tubelist_shortcode_cache_generation' );
 
 class Kashiwazaki_SEO_TubeList_Shortcode {
 
@@ -43,6 +44,7 @@ class Kashiwazaki_SEO_TubeList_Shortcode {
 
     private function load_dependencies() {
         require_once KSTLS_PLUGIN_DIR . 'includes/class-kashiwazaki-seo-tubelist-shortcode-api.php';
+        require_once KSTLS_PLUGIN_DIR . 'includes/class-kashiwazaki-seo-tubelist-shortcode-index.php';
         require_once KSTLS_PLUGIN_DIR . 'includes/class-kashiwazaki-seo-tubelist-shortcode-shortcode.php';
         if ( is_admin() ) {
             require_once KSTLS_PLUGIN_DIR . 'includes/class-kashiwazaki-seo-tubelist-shortcode-admin.php';
@@ -55,6 +57,8 @@ class Kashiwazaki_SEO_TubeList_Shortcode {
 
         add_action( 'plugins_loaded', array( $this, 'load_textdomain' ) );
         add_action( 'init', array( $this, 'init' ) );
+
+        Kashiwazaki_SEO_TubeList_Shortcode_Index::register();
     }
 
     public function init() {
@@ -132,6 +136,11 @@ class Kashiwazaki_SEO_TubeList_Shortcode {
 
     /**
      * B12: transient キャッシュを全消去（admin / deactivate / uninstall から共通利用）
+     * 裏で読んでいる途中の一覧も消えるため、その続きの予約も消す。
+     *
+     * Redis や Memcached を transient の保存先にしているサイトでは、下の SQL では消えない。
+     * そこで、キャッシュの名前に入れている印を新しくし、前のキャッシュを使わないようにする
+     * （使われなくなった前のキャッシュは、それぞれの期限で消える）。
      */
     public static function flush_transient_cache() {
         global $wpdb;
@@ -139,6 +148,8 @@ class Kashiwazaki_SEO_TubeList_Shortcode {
         $like_timeout = $wpdb->esc_like( '_transient_timeout_' . KSTLS_TRANSIENT_PREFIX ) . '%';
         $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $like_data ) );
         $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $like_timeout ) );
+        update_option( KSTLS_GENERATION_KEY, uniqid( '', true ) );
+        Kashiwazaki_SEO_TubeList_Shortcode_Index::unschedule_all();
     }
 }
 
