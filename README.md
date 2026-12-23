@@ -7,6 +7,14 @@
 
 YouTube のチャンネルID / プレイリストID / @ハンドルを指定して、固定ページや投稿内にレスポンシブな動画一覧をショートコード `[ks_tubelist]` で表示する WordPress プラグインです。YouTube Data API v3 を利用し、取得結果は WordPress の transient でキャッシュします。表示モード 4 種、JSON-LD 構造化データ、アクセシビリティ、ダークモード自動対応まで標準装備しています。
 
+## 動画で見る
+
+自分のチャンネルのハンドルを書いた１行を固定ページに貼り、新しい動画を３本並べます。並んだ中からショートだけを外して、普通の動画に入れ替わる様子もご覧ください。
+
+<a href="https://youtu.be/Jwf_HDxCGfM"><img src="docs/images/youtube-demo.jpg" alt="Kashiwazaki SEO TubeList Shortcode でYouTubeの動画をWordPressに並べる実演を YouTube で見る（5分10秒）" width="640"></a>
+
+▶ [YouTubeで動画を見る（5分10秒）](https://youtu.be/Jwf_HDxCGfM)
+
 ## 主な機能
 
 - ショートコード `[ks_tubelist]` による動画一覧の埋め込み
